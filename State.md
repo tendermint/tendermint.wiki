@@ -1,0 +1,1 @@
+The state is implemented as a [[Merkle AVL+ Tree]].
