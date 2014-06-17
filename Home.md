@@ -1,10 +1,10 @@
 Welcome to the tendermint wiki!
 
-# Architecture
+### Architecture
 * [[Consensus]]
 * [[Wire]]
 * [[State]]
 
-# Usage
+#### Usage
 * [[Accounts]]
 * [[API]]
