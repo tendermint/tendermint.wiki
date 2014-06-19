@@ -5,6 +5,9 @@ Welcome to the tendermint wiki!
 * [[Wire]]
 * [[State]]
 
-#### Usage
+### Usage
 * [[Accounts]]
 * [[API]]
+
+### Misc
+* [[Ideas]]
