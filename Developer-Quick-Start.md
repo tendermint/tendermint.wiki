@@ -8,6 +8,8 @@ You can develop on Ubuntu or Mac.
 
 ### Initialize Tendermint
 
+Fetch the code:
+
     go get github.com/tendermint/tendermint
     # If you see an error about no buildable source files, you can ignore it.
 
