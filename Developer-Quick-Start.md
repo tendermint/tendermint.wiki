@@ -1,5 +1,3 @@
-Prerequisites: Git, Go (1.2 or greater), and Make <br/>
-
 You can develop on Ubuntu or Mac.
 
 [Ubuntu Developer Quick Start](https://github.com/tendermint/tendermint/wiki/Ubuntu-Developer-Quick-Start)
