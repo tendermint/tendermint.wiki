@@ -1,10 +1,12 @@
 You can develop on Ubuntu or Mac.
 
+### Install dependencies
+
 [Ubuntu Developer Quick Start](https://github.com/tendermint/tendermint/wiki/Ubuntu-Developer-Quick-Start)
 
 [Mac Developer Quick Start](https://github.com/tendermint/tendermint/wiki/Mac-Developer-Quick-Start)
 
-### Running Tendermint
+### Initialize Tendermint
 
     go get github.com/tendermint/tendermint
     # If you see an error about no buildable source files, you can ignore it.
@@ -18,7 +20,7 @@ Compile and run:
 
 This creates the default Tendermint daemon configuration at `~/.tendermint/config.toml`.
 
-### Editing your config file
+### Edit your config file
 
 When `./tendermint daemon` is first run, a file will be create in ~/.tendermint/config.toml.  Edit the config file to include the following seed server:
 
@@ -28,7 +30,7 @@ SeedNode =        "23.239.22.253:8080"
 
 You will also to need to have a genesis.json in ~/.tendermint/. This must be the common genesis.json as the network you are joining from the seed server.
 
-```
+```json
 {
   "Accounts": [
     {
@@ -54,6 +56,8 @@ You will also to need to have a genesis.json in ~/.tendermint/. This must be the
   ]
 }
 ```
+
+### Run Tendermint
 
 Run the daemon again.
 
