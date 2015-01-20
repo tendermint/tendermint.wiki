@@ -70,7 +70,7 @@ Happy hacking!
 ### Coding style
 
 * Go
-  * Standard formatting. Using `gofmt` before committing. 
+  * Use gofmt. Consider vim-go or gosublime.
   * Write godoc. 
   * Write tests.
   * Tabs, not spaces
