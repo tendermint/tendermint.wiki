@@ -7,6 +7,7 @@ You can develop on Ubuntu or Mac.
 ### Running Tendermint
 
     go get github.com/tendermint/tendermint
+    # If you see an error about no buildable source files, you can ignore it.
 
 Compile and run:
 
