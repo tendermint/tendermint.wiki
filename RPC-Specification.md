@@ -6,6 +6,8 @@ Tendermint exposes the following restful endpoints to its JSON RPC.
 
 ### /blockchain
 
+### /get_block
+
 ```
 curl -X POST http://localhost:8081/get_block
 ```
@@ -21,8 +23,6 @@ Returns:
     "Status": "OK"
 }
 ```
-
-### /get_block
 
 ### /broadcast_tx
 
