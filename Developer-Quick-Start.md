@@ -82,6 +82,15 @@ You can make your first pull request in an hour or so!
 * Write a unit test
 * Pull requests that only add comments or documentation are still cool
 
+### Docker
+
+To install using docker:
+
+```
+sudo apt-get install docker.io
+# set up tendermint_root
+docker run -v $(pwd)/tendermint_root:/tendermint_root tendermint/tendermint
+```
 
 ## Welcome aboard!
 
