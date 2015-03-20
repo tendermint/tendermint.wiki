@@ -89,7 +89,7 @@ To install using docker:
 ```
 sudo apt-get install docker.io
 # set up tendermint_root
-docker run -v $(pwd)/tendermint_root:/tendermint_root tendermint/tendermint
+sudo docker run -v $(pwd)/tendermint_root:/tendermint_root tendermint/tendermint
 ```
 
 ## Welcome aboard!
