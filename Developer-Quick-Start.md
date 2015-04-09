@@ -27,7 +27,7 @@ This creates the default Tendermint daemon configuration at `~/.tendermint/confi
 When `./tendermint daemon` is first run, a file will be create in `~/.tendermint/config.toml`.  Edit the config file to include the following seed server:
 
 ```toml
-SeedNode =        "23.239.22.253:8080"
+SeedNode =        "188.166.55.222:8080"
 ```
 
 You will also to need `~/.tendermint/genesis.json`.
