@@ -16,15 +16,14 @@ Fetch the code:
 Compile and run:
 
     cd $GOPATH/src/github.com/tendermint/tendermint
-    make get_deps
     make
-    ./tendermint daemon
+    ./build/tendermint node
 
-This creates the default Tendermint daemon configuration at `~/.tendermint/config.toml`.
+This creates the default Tendermint node configuration at `~/.tendermint/config.toml`.
 
 ### Edit your config file
 
-When `./tendermint daemon` is first run, a file will be create in `~/.tendermint/config.toml`.  Edit the config file to include the following seed server:
+When `./tendermint node` is first run, a file will be create in `~/.tendermint/config.toml`.  Edit the config file to include the following seed server:
 
 ```toml
 SeedNode =        "188.166.55.222:8080"
@@ -54,14 +53,6 @@ You will also to need `~/.tendermint/genesis.json`.
     ]
 }
 ```
-
-### Run Tendermint
-
-Run the daemon again.
-
-    ./tendermint daemon
-
-Happy hacking!
 
 ### Coding style
 
