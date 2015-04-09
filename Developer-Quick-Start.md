@@ -23,35 +23,11 @@ This creates the default Tendermint node configuration at `~/.tendermint/config.
 
 ### Edit your config file
 
-When `tendermint node` is first run, a file will be create in `~/.tendermint/config.toml`.  Edit the config file to include the following seed server:
+When `tendermint node` is first run, a file will be create in `~/.tendermint/config.toml`.  For example, you can change the seed node by editing the following line:
 
 ```toml
+# in ~/.tendermint/config.toml:
 SeedNode =        "188.166.55.222:8080"
-```
-
-You will also to need `~/.tendermint/genesis.json`.
-
-```json
-{
-    "Accounts": [
-        {
-            "Address": "29BF3A0A13001A0D23533386BE03E74923AF1179",
-            "Amount": 2099900000000000 
-        }
-    ],
-    "Validators": [
-        {
-            "PubKey": [1, "3A2C5C341FFC1D5F7AB518519FF8289D3BFAB82DFD6E167B926FAD72C1BF10F8"],
-            "Amount": 100000000000,
-            "UnbondTo": [
-            	{
-            		"Address": "29BF3A0A13001A0D23533386BE03E74923AF1179",
-            		"Amount":  100000000000
-            	}
-            ]
-        }
-    ]
-}
 ```
 
 ### Coding style
