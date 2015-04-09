@@ -23,7 +23,7 @@ This creates the default Tendermint node configuration at `~/.tendermint/config.
 
 ### Edit your config file
 
-When `./tendermint node` is first run, a file will be create in `~/.tendermint/config.toml`.  Edit the config file to include the following seed server:
+When `tendermint node` is first run, a file will be create in `~/.tendermint/config.toml`.  Edit the config file to include the following seed server:
 
 ```toml
 SeedNode =        "188.166.55.222:8080"
