@@ -27,7 +27,7 @@ When `tendermint node` is first run, a file will be create in `~/.tendermint/con
 
 ```toml
 # in ~/.tendermint/config.toml:
-SeedNode = "188.166.55.222:8080"
+SeedNode = "188.166.55.222:46656"
 ```
 
 ### Coding style
