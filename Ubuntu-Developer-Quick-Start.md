@@ -4,7 +4,7 @@ Install the dependencies.
 
     sudo apt-get update
     sudo apt-get upgrade
-    sudo apt-get install make screen gcc git mercurial
+    sudo apt-get install make screen gcc git mercurial libc6-dev pkg-config libgmp-dev
 
 ### Install Go
 
