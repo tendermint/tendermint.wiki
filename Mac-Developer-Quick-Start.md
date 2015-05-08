@@ -6,7 +6,7 @@ Finally, head back to [Developer Quick Start](https://github.com/tendermint/tend
 
 ```bash
 brew update
-brew install go git hg
+brew install go git hg gmp
 echo "export GOPATH=$HOME/go" >> ~/.bashrc
 source ~/.bashrc
 ```
