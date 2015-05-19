@@ -1,15 +1,15 @@
-Chain modification and control is accessed through Native contracts.
+Chain modification and control is accessed through secure native contracts (SNC here for short).
 
-Each Native contract should have an associated "Native Contract Permission" stored with the account which controls access to that NC (Native Contract - getting lazy). The format of the Native contract permission should be identical to the base chain permissions described in [the Permissions Wiki page](https://github.com/tendermint/tendermint/wiki/Permissions).
+Each SNC should have an associated permission stored with the account which controls access to that contract. The format of the Native contract permission should be identical to the base chain permissions described in [the Permissions Wiki page](https://github.com/tendermint/tendermint/wiki/Permissions).
 
-In order to access each NC and perform its action the caller must have either the correct NC perm or the Root base permission.
+In order to access each SNC and perform its action the caller must have either the correct SNC perm or the Root base permission.
 
 
-## Native Contracts we need (names subject to bettering):
+## Secure Native Contracts we need (names subject to bettering):
 
 **getPermValue(permname, account)**  
 Returns: the permission value for the provided account, permname pair  
-Default global NC perm value (GPV): True (Everyone should be able to access this perm by default as it is informational only)  
+Default global SNC perm value (GPV): True (Everyone should be able to access this perm by default as it is informational only)  
 
 **setPermValue(permname, account, value)** - Sets permission value for account for permission permname.  
 Returns: 0 - Failure (lack of permissions, perm doesn't exist etc) 1 - permission successfully set  
