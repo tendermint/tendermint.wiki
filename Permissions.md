@@ -7,12 +7,13 @@ Design goals:
 Every account on a chain has a set of BasePermissions:
 
 ```
-PermissionRoot = 1 << iota # Do anything (!)
-PermissionSend             # SendTx, CALL to non-contract account
-PermissionCall             # CallTx, CALL to a contract
-PermissionCreateContract   # CallTx to empty address, CREATE
-PermissionCreateAccount    # SendTx to non-existing account, CALL to non-existing account, (... ?)
-PermissionBond             # BondTx, participate in the consensus
+type PermFlag uint16
+PermRoot PermFlag = 1 << iota # Do anything (!)
+PermSend             # SendTx, CALL to non-contract account
+PermCall             # CallTx, CALL to a contract
+PermCreateContract   # CallTx to empty address, CREATE
+PermCreateAccount    # SendTx to non-existing account, CALL to non-existing account, (... ?)
+PermBond             # BondTx, participate in the consensus
 ```
 
 Root gives you every permission - it should only be used for development and for initializing a production chain. 
@@ -30,7 +31,8 @@ type Account struct{
 }
 
 type Permissions interface{
-  HasPermission(uint)
+  HasPermission(PermFlag)
+  HasRole(string)
 }
 ```
 
@@ -42,6 +44,8 @@ type BasePermissions struct{
   Flags uint16
   // IsSet uint16  Half the bits are reserved
 }
+
+BasePermissions by itself has no roles.
 
 // Permissions for administrative personnel with the same set of BasePermissions
 // and arbitrary additional permissions on top.
