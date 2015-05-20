@@ -23,6 +23,10 @@ Default GPV: False
 Returns: 0 - Failure to complete, 1 - Successfully set  
 Default GPV: False  
 
+**clearPerm(permname)** - Resets all accounts to "unset" for permission permname
+Returns: 0 - Failure to complete, 1 - Successful
+Default GPV: False
+
 ---------
 If general "dynamic" perm creation allowed the above should work for those as well as the following
 
