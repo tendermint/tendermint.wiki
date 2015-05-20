@@ -22,44 +22,35 @@ As a side note, notice that since all permission checks are done on transactions
 
 The `genesis.json` specifies some initial accounts, along with their permissions. It also specifies the "global permissions", which are stored in account with address 0x00000000000000000000, and which are given by default to new accounts.
 
-Each account exposes a permissions interface:
+Each account exposes a permission struct:
 
 ```
 type Account struct{
   ...
-  Permissions Permissions 
-}
-
-type Permissions interface{
-  HasPermission(PermFlag)
-  HasRole(string)
+  Permissions *AccountPermissions 
 }
 ```
 
-There are two main implementations of this interface:
+Account Permissions consists of Base permissions (which cover basic interaction with the chain and the native contracts) and a set of Roles.
 
 ```
 // Permissions for every account determining basic interaction with chain
 type BasePermissions struct{
-  Flags uint16
-  // IsSet uint16  Half the bits are reserved
+  Flags uint64
+  SetBit uint64 // unset bits default to global values
 }
 
 BasePermissions by itself has no roles.
 
 // Permissions for administrative personnel with the same set of BasePermissions
 // and arbitrary additional permissions on top.
-type AdminPermissions struct{
+type AccountPermissions struct{
   BasePermissions
   Roles []string
 }
 ```
 
-Those with AdminPermissions are determined at genesis.json time, and can be updated in the life of the chain according to the rules of the GenDoug. 
-
-Included in SNative are contracts for manipulating an accounts permissions, for adding/removing administrative permissions, ...
-
-GenDoug can use the SNative permissions and the Cert permissions for finer grained control over a user's capabilities.
+It is assumed that the first 32 bits of the BasePermissions are for base chain permissions (Send, Call, etc.) while the second 32 bits are permissions for the SNative contracts.
 
 
 
