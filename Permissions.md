@@ -7,7 +7,7 @@ Design goals:
 Every account on a chain has a set of BasePermissions:
 
 ```
-type PermFlag uint16
+type PermFlag uint64
 PermRoot PermFlag = 1 << iota # Do anything (!)
 PermSend             # SendTx, CALL to non-contract account
 PermCall             # CallTx, CALL to a contract
