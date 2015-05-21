@@ -46,10 +46,11 @@ BasePermissions by itself has no roles.
 // and arbitrary additional permissions on top.
 type AccountPermissions struct{
   Base BasePermissions
-  SNative BasePermissions
   Roles []string
 }
 ```
+
+It is assumed that the first 32 bits of the BasePermissions are for basic chain interaction, while the second 32 bits are for snative contracts.
 
 
 
