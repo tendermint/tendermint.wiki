@@ -18,8 +18,6 @@ PermBond             # BondTx, participate in the consensus
 
 Root gives you every permission - it should only be used for development and for initializing a production chain. 
 
-As a side note, notice that since all permission checks are done on transactions in the consensus, bonded validators have a final say on what happens. 
-
 The `genesis.json` specifies some initial accounts, along with their permissions. It also specifies the "global permissions", which are stored in account with address 0x00000000000000000000, and which are given by default to new accounts.
 
 Each account exposes a permission struct:
@@ -53,8 +51,11 @@ type AccountPermissions struct{
 It is assumed that the first 32 bits of the BasePermissions are for basic chain interaction, while the second 32 bits are for snative contracts.
 
 
+Subtleties:
 
-
+- since all permission updates are done through transactions in the consensus, bonded validators have a final say in everything (even root)
+- new accounts are created either by SendTx or CALL (opcode) to an unknown address. For SendTx, all inputs must have both Send permission and CreateAccount permission. For CALL, the contract must have both Call permission and CreateAccount permission
+- tokens are still a thing, there is gas, value transfers, etc. this is probably not terrible and can be used as general purpose tracking of activity on the network, where periodic refills via some snative contract may be necessary.
 
 
 
