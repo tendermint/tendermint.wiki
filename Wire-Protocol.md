@@ -1,4 +1,4 @@
-The Tendermint wire protocol is implemented by the [tendermint/wire](https://github.com/tendermint/tendermint/tree/master/wire) module.  This module uses reflection to encode/decode data structures to/from [c-style binary](#binary) and [JSON](#json) representations.
+The [Tendermint wire protocol](https://github.com/tendermint/tendermint/tree/master/wire) encodes data in [c-style binary](#binary) and [JSON](#json) form.
 
 ## Supported types
 
