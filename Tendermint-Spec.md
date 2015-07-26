@@ -1,5 +1,6 @@
 - [[Introduction]]
 - [[Block Structure]]
+- [[Validators]]
 - [[Byzantine Consensus Algorithm]]
 - [[Merkle Trees]]
 - [[Light Client Protocol]]
