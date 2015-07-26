@@ -9,15 +9,26 @@ The block `Header` is composed of:
 - `ChainId (string)`: name of the blockchain, e.g. "tendermint"
 - `Height (int)`: sequential block number starting with 1
 - `Time (time)`: local time of the proposer who proposed this block
-- `LastBlockHash ([]byte)`: [`blockhash`](#block-hash) of the previous block at height `Height-1` 
-- `LastBlockParts (partset-header)`: [`partset-header`](#partset-header) of the previous block
-- `StateHash ([]byte)`: [`statehash`](#state-hash) of the state after processing this block
+- `LastBlockHash ([]byte)`: [`block hash`](#block-hash) of the previous block at height `Height-1` 
+- `LastBlockParts (PartSetHeader)`: [`partset header`](#partset-header) of the previous block
+- `StateHash ([]byte)`: [`state hash`](#state-hash) of the state after processing this block
 
 ### Data
 The block `Data` is composed of:
 - `Txs ([]Tx)`: a list of [`transactions`](#transaction)
 
 ### Validation
+The block `Validation` is composed of:
+- `Precommits ([]Vote)`: a list of [`precommit votes`](#vote)
+
+#### Vote
+A `Vote` is composed of:
+- `Height (int)`: The block height being decided on
+- `Round (int)`: The consensus round number, starting with 0
+- `Type (byte)`: The type of vote, either a `prevote` or a `precommit`
+- `BlockHash ([]byte)`: The [`block hash`](#block-hash) of a valid block, or `nil`
+- `BlockParts (PartSetHeader)`: The corresponding [`partset header`](#partset-header), or `x0000` if the `block hash` is `nil`
+- `Signature (Signature)`: The signature of this `Vote`'s `sign-bytes`, which is just the binary encoding of the `Vote` excluding the `Signature` field.
 
 ### Block Hash
 
