@@ -80,7 +80,7 @@ foos := [2]Foo{foo, foo} // fixed-length array
 */
 ```
 
-**Interfaces** can represent one of any number of concrete types.  The concrete types of an interface must first be declared with their corresponding `type byte`.  An interface is then encoded by the leading `type byte`, then the binary encoding of the underlying concrete type.
+**Interfaces** can represent one of any number of concrete types.  The concrete types of an interface must first be declared with their corresponding `type byte`.  An interface is then encoded with the leading `type byte`, then the binary encoding of the underlying concrete type.
 
 NOTE: The byte `x00` is reserved for the `nil` interface value and `nil` pointer values.
 
@@ -110,4 +110,8 @@ NOTE: It's easy to convert pointer types into interface types, since the `type b
 
 ## JSON
 
-TODO
+The JSON codec is compatible with the [`binary`](#binary) codec, and is fairly intuitive if you're already familiar with golang's JSON encoding.  Some quirks are noted below:
+
+- variable-length and fixed-length bytes are encoded as uppercase hexadecimal strings
+- interface values are encoded as an array of two items: `[type_byte, concrete_value]`
+- times are encoded as rfc2822 strings
