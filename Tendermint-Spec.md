@@ -1,4 +1,5 @@
 - [[Introduction]]
+- [[Genesis State]]
 - [[Block Structure]]
 - [[Validators]]
 - [[Byzantine Consensus Algorithm]]
