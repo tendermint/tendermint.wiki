@@ -35,8 +35,27 @@ There are several transaction types:
 - `PermissionsTx`: Update the permissions/roles of an account or the global default
 
 #### Tx Input
+A transaction input is composed of:
+- `Address ([]byte)`: The account address from which coins are sent
+- `Amount (int64)`: The amount of coins to send
+- `Sequence (int)`: A sequentially incrementing nonce for the account
+- `Signature (Signature)`: The signature produced by signing the transaction's [`sign-bytes`](#tx-sign-bytes)
+- `PubKey` (PubKey)`: The public key corresponding to the address if it isn't already known
 
 #### Tx Output
+A transaction output is composed of:
+- `Address ([]byte)`: The account address to send coins to
+- `Amount (int64)`: The amount of coins to send
+
+#### Tx Sign Bytes
+The `sign-bytes` of a transaction is produced by taking a [`stable-json`](https://github.com/substack/json-stable-stringify)-like deterministic JSON [`wire`](Wire-Protocol) encoding of the transaction (excluding the `Signature` and `PubKey` input fields), and wrapping it with `{"chain_id":"tendermint","tx":...}`.
+
+For example, a `SendTx` with two inputs, one output, and a fee of 10 might have the following `sign-bytes`:
+
+```json
+{"chain_id":"tendermint","tx":[1,{"inputs":[{"address":"9FBF9C5E226DB3E018EEA6B3E1EA91260BBB39DA","amount":12345,"sequence":123},{"address":"FD12D95A5A488212F10496A8EE60057B59C3A95D","amount":111,"sequence":222}],"outputs":[{"address":"E3C56114E679B1D4EA88E0F0EC52B399F87E6A7C","amount":12446}]}]}
+```
+
 
 ### Common Data Structures
 
