@@ -36,6 +36,8 @@ Validators that have posted an `UnbondTx` transaction and validators that have "
 
 All changes to the active validator set are completely determined by the blockchain as `BondTx`, `UnbondTx`, `RebondTx` transactions or (the absence of) vote signatures in the blockchain.  Therefore, if the validators agree on the last block of the blockchain, they agree on the active validator set responsible for deciding on the next block.
 
-## Evidence of Bad Behavior
+## Malicous Behavior
 
-## Punishment for Bad Behavior
+### Evidence
+
+### Punishment
