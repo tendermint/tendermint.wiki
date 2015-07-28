@@ -3,20 +3,22 @@ These validators participate in the consensus protocol by broadcasting _votes_ w
 
 As we'll see in the next section, not all validators have the same _voting power_.
 
+## Terminology
+
+- +2/3 is short for "2/3 or more"
+
 ## Becoming a Validator
 
-There are two ways that validators come to be.
+There are two ways to become validator.
 
 1. They can be pre-established in the [genesis state](Genesis-State)
-2. Regular accounts can submit a specially crafted [`BondTx`](Block-Structure#transactions) transaction.
+2. Regular accounts can submit a [`BondTx`](Block-Structure#transactions) transaction.
 
-The `BondTx` freezes the coin as collateral and gives the validator _voting power_ in proportion to the amount of coins bonded.  Once bonded, the coins are not transferrable until after the [_unbonding period_](#unbonding).
+The `BondTx` freezes the coins as collateral and gives the validator _voting power_ in proportion to the amount of coins bonded.  Once bonded, the coins are not transferrable until after the [_unbonding period_](#unbonding).
 
 ## Committing a Block
 
-NOTE: +2/3 is short for "at least 2/3".
-
-A block is committed when +2/3 of the [active](#active-vs-unbonding) validator set sign [precommit votes](Block-Structure#vote) for that block at the same [round](Byzantine-Consensus-Algorithm).  The +2/3 set of precommit votes is called a [_validation_](Block-Structure#validation) or a _commit_.  While any +2/3 set of precommits for the same block at the same height and round can serve as validation, the canonical validation is included in the next block (see [LastValidation](Block-Structure)).
+A block is committed when +2/3 of the [active](#active-vs-unbonding) validator set sign [precommit votes](Block-Structure#vote) for that block at the same [round](Byzantine-Consensus-Algorithm).  The +2/3 set of precommit votes is called a [_validation_](Block-Structure#validation) or a _commit_.  While any +2/3 set of precommits for the same block at the same height&round can serve as validation, the canonical validation is included in the next block (see [LastValidation](Block-Structure)).
 
 ## Unbonding
 
@@ -26,7 +28,7 @@ The "unbonding period" is long enough to provide guaranteed security for nodes a
 
 ## Active vs Unbonding
 
-After a `BondTx` gets committed in the blockchain at height `H`, the new validator is immediately active and should participate in voting for the next height at `H+1`.  All the active validators (for a given height) should participate in voting for the next block.  (But only +2/3 of the voting power is required to [commit a block](#committing-a-block)).
+After a `BondTx` gets committed in the blockchain at height `H`, the new validator is immediately active and should participate in voting for the next height at `H+1`.  All the active validators _should_ participate in voting for the next block, but only +2/3 of the voting power is _required_ to [commit](#committing-a-block)).
 
 Validators that have posted an `UnbondTx` transaction and validators that have "timed-out" (absent) are called "unbonding" validators.  These validators do not participate in consensus voting, but can either wait the duration of the unbonding period to get their coins unfrozen, or they can submit a `RebondTx` to become active again.
 
