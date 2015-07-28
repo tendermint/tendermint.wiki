@@ -1,3 +1,5 @@
+UPDATE: This page is outdated.  Secure Native contracts have been implemented, though not "DestroyStake()".  That's not a bad idea.
+
 Chain modification and control is accessed through secure native contracts (SNC here for short).
 
 Each SNC should have an associated permission stored with the account which controls access to that contract. The format of the Native contract permission should be identical to the base chain permissions described in [the Permissions Wiki page](https://github.com/tendermint/tendermint/wiki/Permissions).
