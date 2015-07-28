@@ -6,7 +6,7 @@ the next block. Each round is composed of three "steps" (`Propose`, `Prevote`, a
 
 In the optimal scenario, the order of steps is:
 ```
-NewHeight -> (Propose -> Prevote -> Precommit)* -> Commit -> NewHeight -> etc...
+NewHeight -> (Propose -> Prevote -> Precommit)* -> Commit -> NewHeight ->...
 ```
 
 The sequence `Propose -> Prevote -> Precommit` is called a "round". There may be more than one round required to commit a block at a given height.  For example,
