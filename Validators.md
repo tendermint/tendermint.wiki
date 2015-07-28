@@ -3,7 +3,7 @@ These validators participate in the consensus protocol by broadcasting _votes_ w
 
 As we'll see in the next section, not all validators have the same _voting power_.
 
-## Terminology
+### Terms
 
 - +2/3 is short for "2/3 or more"
 
