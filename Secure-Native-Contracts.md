@@ -1,4 +1,4 @@
-UPDATE: This page is outdated.  Secure Native contracts have been implemented, though not "DestroyStake()".  That's not a bad idea.
+_UPDATE: This page is outdated.  Secure Native contracts have been implemented, though not "DestroyStake()".  That's not a bad idea._
 
 Chain modification and control is accessed through secure native contracts (SNC here for short).
 
