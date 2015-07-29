@@ -39,12 +39,12 @@ It is also possible for nodes to skip forward in rounds if sufficient evidence e
    +--------------------------------------------------------------------+
 ```
 ## Terms
-- `NewHeight`, `NewRound`, `Propose`, `Prevote`, `Precommit` represent state machine states. (aka `RoundStep`).
+- `NewHeight`, `Propose`, `Prevote`, `Precommit`, and `Commit` represent state machine states. (aka `RoundStep`).
 - To "prevote" or "precommit" something means to broadcast a [`prevote vote`](Block-Structure#vote) or [`precommit vote`](Block-Structure#vote) for something.
-- `(H,R)` refers to the consensus round R to decide a block at height H.
+- `(H,R)` refers to the consensus round `R` to decide a block at height `H`.
 - A vote "at `(H,R)`" is a vote signed with `(H,R)` in the [`sign-bytes`](Block-Structure#vote).
 - +2/3 is short for "2/3 or more"
-- A set of +2/3 of prevotes for a particular block or <nil> at (H,R) is called a POL (proof-of-lock).
+- A set of +2/3 of prevotes for a particular block or `<nil>` at `(H,R)` is called a "proof-of-lock" or "POL" for short. _NOTE: A POL for `<nil>` may better be called a "proof-of-unlock"_
 
 ## Background Gossip
 
@@ -54,61 +54,45 @@ Furthermore, there is constant and fairly throttled streams of information in th
 
 - Nodes gossip `PartSet` parts of the current round's proposer's proposed block.  A LibSwift inspired algorithm is used to quickly broadcast blocks across the gossip network.
 - Nodes gossip prevotes/precommits.  NODE_A that is ahead of NODE_B can send NODE_B prevotes or precommits for NODE_B's current round or NODE_B's next round, to enable it to skip forward sooner.
-- Nodes gossip prevotes for the proposal's `POL` (proof-of-lock) round if proposed.
-- Nodes gossip to nodes lagging in blockchain height with block validations.
-- Nodes opportunistically gossip `HasVote` messages to hint peers as to which votes it has.
+- Nodes gossip prevotes for the proposed POL (proof-of-lock) round if one is proposed.
+- Nodes gossip to nodes lagging in blockchain height with block validations from past blocks.
+- Nodes opportunistically gossip `HasVote` messages to hint peers what votes it already has.
 
 ## Proposals
 
-A proposal is signed and published by the designated proposer at each round.  The proposer is chosen by a deterministic and non-choking round robin selection algorithm that selects proposers in proportion to their voting power. `TODO document and link to RR algorithm`
+A proposal is signed and published by the designated proposer at each round.  The proposer is chosen by a deterministic and non-choking round robin selection algorithm that selects proposers in proportion to their voting power. _TODO: document and link to RR algorithm_
 
-A proposal at `(H,R)` is composed of a proposed block of height H, and optionally a `POL` round number.
-- The `POL` round number `R'` (where `R'` < `R`) is set to the latest `POL` round known to the proposer.
-- If the proposer is locked on a block, it must include a `POL` round for the proposal.
+A proposal at `(H,R)` is composed of a proposed block of height `H`, and optionally a POL round number `POLRound`.
+- `POLRound` is set to the latest POL round known to the proposer where `POLRound <= Proposer's CurrentRound`.
+- If the proposer is locked on a block, it must include a `POLRound` in the proposal.
 
-## POL and Justification of votes
-  A set of +2/3 of prevotes for a particular block or <nil> at (H,R) is called a POL (proof-of-lock).
-  A POL for <nil> might instead be called a proof-of-unlock, but it's better to have a single terminology for both.
-  Each precommit which changes the lock at round R must be justified by a POL
-  where +2/3 prevoted for some block or <nil> at some round, equal to or less than R,
-  but greater than the last round at which the lock was changed.
-    POL = Proof-of-Lock = +2/3 prevotes for block B (or +2/3 prevotes for <nil>) at (H,R)
-    lastLockChangeRound < POLRound <= newLockChangeRound
-  Without the POLRound <= newLockChangeRound condition, an unlock would be possible from a
-  future condition that hasn't happened yet, so it destroys deterministic accountability.
-  The point of the above inequality is to ensure that changes in the lock (locking/unlocking/lock-changing)
-  are always justified by something that happened "in the past" by round numbers, so if there is a problem,
-  we can deterministically figure out "when it was caused" and by who.
-  If there is a blockchain halt or fork, the blame will fall on +1/3 of Byzantine voting power =
-	who cannot push the blame into earlier rounds. (See lemma 4).
-
-### NewRound Step (height:H,round:R)
-- Set up new round.                                              --> goto `Propose(H,R)`
-- NOTE: Not much happens in this step. It exists for clarity.
+### NewHeight Step (height:H) (Link)
+This is [declared at the bottom](#newheight-step-heighth) for clarity.
 
 ### Propose Step (height:H,round:R)
 Upon entering `Propose`:
-- The designated proposer proposes a block at (H,R).
+- The designated proposer proposes a block at `(H,R)`.
 
 The `Propose` step ends:
-- After `timeoutPropose` after entering `Propose`.               --> goto `Prevote(H,R)`
-- After receiving proposal block and all POL prevotes.           --> goto `Prevote(H,R)`
-- After any +2/3 prevotes received at (H,R+1).                   --> goto `Prevote(H,R+1)`
-- After any +2/3 precommits received at (H,R+1).                 --> goto `Precommit(H,R+1)`
+- After `timeoutProposeR` after entering `Propose`.              --> goto `Prevote(H,R)`
+- After receiving proposal block and all prevotes at `POLRound`. --> goto `Prevote(H,R)`
+- After any +2/3 prevotes received at `(H,R+1)`.                 --> goto `Prevote(H,R+1)`
+- After any +2/3 precommits received at `(H,R+1)`.               --> goto `Precommit(H,R+1)`
 - After +2/3 precommits received for a particular block.         --> goto `Commit(H)`
 
 ### Prevote Step (height:H,round:R)
 Upon entering `Prevote`, each validator broadcasts its prevote vote.
 
-- If the validator is locked on a block, it prevotes that.
+- First, if the validator is locked on a block proposed at round `R` but now has a proof-of-lock for something else at a round `R' > R`, then it unlocks.
+- If the validator is still locked on a block, it prevotes that.
 - Else, if the proposed block from `Propose(H,R)` is good, it prevotes that.
 - Else, if the proposal is invalid or wasn't received on time, it prevotes `<nil>`.
 
 The `Prevote` step ends:
 - After +2/3 prevotes for a particular block or `<nil>`.         --> goto `Precommit(H,R)`
 - After `timeoutPrevote` after receiving any +2/3 prevotes.      --> goto `Precommit(H,R)`
-- After any +2/3 prevotes received at (H,R+1).                   --> goto `Prevote(H,R+1)`
-- After any +2/3 precommits received at (H,R+1).                 --> goto `Precommit(H,R+1)`
+- After any +2/3 prevotes received at `(H,R+1)`.                 --> goto `Prevote(H,R+1)`
+- After any +2/3 precommits received at `(H,R+1)`.               --> goto `Precommit(H,R+1)`
 - After +2/3 precommits received for a particular block.         --> goto `Commit(H)`
 
 ### Precommit Step (height:H,round:R)
@@ -119,8 +103,8 @@ Upon entering `Precommit`, each validator broadcasts its precommit vote.
 
 The Precommit step ends:
 - After +2/3 precommits for a particular block.                  --> goto `Commit(H)`
-- After +2/3 precommits for `<nil>`.                             --> goto `NewRound(H,R+1)`
-- After `timeoutPrecommit` after receiving any +2/3 precommits.  --> goto `NewRound(H,R+1)`
+- After +2/3 precommits for `<nil>`.                             --> goto `Propose(H,R+1)`
+- After `timeoutPrecommit` after receiving any +2/3 precommits.  --> goto `Propose(H,R+1)`
 - After any +2/3 prevotes received at `(H,R+1)`.                 --> goto `Prevote(H,R+1)`
 - After any +2/3 precommits received at `(H,R+1)`.               --> goto `Precommit(H,R+1)`
 
@@ -131,25 +115,32 @@ The Precommit step ends:
 ### NewHeight Step (height:H)
 - Move `Precommits` to `LastCommit` and increment height.
 - Set `StartTime = CommitTime+timeoutCommit`
-- Wait until `StartTime` to receive straggler commits.           --> goto `NewRound(H,0)`
+- Wait until `StartTime` to receive straggler commits.           --> goto `Propose(H,0)`
 
 ## Proofs
 
 ### Proof of Safety
-If a good validator commits at round R, it's because it saw +2/3 of precommits at round R.
-This implies that (assuming tolerance bounds) +1/3 of honest nodes are still locked at round R+1.
-These locked validators will remain locked until they see +2/3 prevote for something
+- Assume that at most -1/3 of the voting power of validators is malicious (e.g. not honest).
+- If a good validator commits at round `R`, it's because it saw +2/3 of precommits at round `R`.
+- This implies that +1/3 of honest nodes are still locked at round `R+1`.
+- These locked validators will remain locked until they see +2/3 prevote for something
 else, but this won't happen because +1/3 are locked and honest.
 
 ### Proof of Liveness
-- Lemma 1: If +1/3 good nodes are locked on two different blocks, the proposers' `POLRound` will eventually cause nodes locked from the earlier round to unlock.
+- **Lemma 1**: If +1/3 good nodes are locked on two different blocks, a proposers' `POLRound` will eventually cause nodes locked from the earlier round to unlock.
+**Proof**: `timeoutProposalR` increments with round `R`, while the size of a proposal are capped, so eventually we'll be able to "fully gossip" the block & POL.
 
-`timeoutProposalR` increments with round `R`, while the block.size && POL prevote size are fixed, so eventually we'll be able to "fully gossip" the block & POL.
-
-- Lemma 2: If a good node is at round `R`, neighboring good nodes will soon catch up to round `R`.
-
-- Lemma 3: If a node at `(H,R)` receives +2/3 prevotes for a block (or +2/3 for `<nil>`) at `(H,R+1)`, it will enter `NewRound(H,R+1)`.
+- **Lemma 2**: If a good node is at round `R`, neighboring good nodes will soon catch up to round `R`.
+**Proof**: TODO
 
 ## Accountability
 
-TODO
+### POL and Justification of Vote Changes
+
+A node may prevote something at round `R`, but precommit something else at the same round `R`. Or, a node may precommit something at round `R`, but prevote something else at round `R+1`. Lets call such a change in vote a "lock-changing" vote.  Each lock-changing prevote or precommit must be associated with a corresponding proof-of-lock.  We say that the lock-changing vote is _justified_ by a corresponding proof-of-lock.
+
+The round `POLRound` of the justifying POL for a corresponding lock-changing vote at round `R` must satisfy the inequality `POLRound <= R` to preserve strict causality.  The `POLRound` must also be greater than the last round `R'` at which the lock was changed.
+
+``` R' < POLRound <= R ```
+
+The point of the above inequality is to ensure that changes in the lock are justified by something that happened "in the past" by lower round numbers, so if there is a problem, we can deterministically figure out which validators caused a blockchain fork or halt.
