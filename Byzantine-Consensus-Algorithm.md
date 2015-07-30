@@ -83,7 +83,7 @@ The `Propose` step ends:
 ### Prevote Step (height:H,round:R)
 Upon entering `Prevote`, each validator broadcasts its prevote vote.
 
-- First, if the validator is locked on a block proposed at round `R` but now has a proof-of-lock for something else at a round `R' > R`, then it unlocks.
+- First, if the validator is locked on a block proposed at round `OldLockRound` but now has a proof-of-lock for something else at round `POLRound` where `OldLockRound < POLRound <= R`, then it unlocks.
 - If the validator is still locked on a block, it prevotes that.
 - Else, if the proposed block from `Propose(H,R)` is good, it prevotes that.
 - Else, if the proposal is invalid or wasn't received on time, it prevotes `<nil>`.
@@ -133,14 +133,13 @@ else, but this won't happen because +1/3 are locked and honest.
 - **Lemma 2**: If a good node is at round `R`, neighboring good nodes will soon catch up to round `R`.
 **Proof**: TODO
 
-## Accountability
+### Proof of Fork Accountability
+Define the _justification-vote-set_ `JSet(Commit)` of a [commit](Validators#Committing-a-Block) signed by a set of validators `VSet` to be all the prevotes and precommits from each validator in `VSet` from round `0` to round `round(Commit)` (along with some votes from other validators not in `VSet`) such that each vote by a validator in `VSet` can be justified.  For example, if `commit` includes a precommit signed by validator `VAL1`, and `VAL1` had precommitted block `B1` at `R1` and precommitted `B2` at `R2` where `R1 < R2`, then `VAL1`'s lock change at `R2` must be justified by a +2/3 set of prevotes for `B2` at `R2`.
 
-### POL and Justification of Vote Changes
+- **Lemma 3**: When a fork is detected by the existence of two conflicting [commits](Validators#Committing-a-Block), the intersection of the justification-vote-sets for both commits includes double-signing by at least +1/3 of the validator set. **Proof**: TODO
 
-A node may prevote something at round `R`, but precommit something else at the same round `R`. Or, a node may precommit something at round `R`, but prevote something else at round `R+1`. Lets call such a change in vote a "lock-changing" vote.  Each lock-changing prevote or precommit must be associated with a corresponding proof-of-lock.  We say that the lock-changing vote is _justified_ by a corresponding proof-of-lock.
+Though no protocol is provided here (yet) for the collection of justification votes in the event of a fork, for now let us note that for blockchains managed by publicly identified validators who can be externally incentivized to justify their votes (e.g. in the court of law or in the court of a public forum), forks are less of a concern than the [halting attack](#Halting-Attack).
 
-The round `POLRound` of the justifying POL for a corresponding lock-changing vote at round `R` must satisfy the inequality `POLRound <= R` to preserve strict causality.  The `POLRound` must also be greater than the last round `R'` at which the lock was changed.
+## Halting Attack
 
-``` R' < POLRound <= R ```
-
-The point of the above inequality is to ensure that changes in the lock are justified by something that happened "in the past" by lower round numbers, so if there is a problem, we can deterministically figure out which validators caused a blockchain fork or halt.
+TODO
