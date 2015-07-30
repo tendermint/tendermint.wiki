@@ -136,7 +136,7 @@ else, but this won't happen because +1/3 are locked and honest.
 ### Proof of Fork Accountability
 Define the _justification-vote-set_ `JSet(Commit)` of a [commit](Validators#Committing-a-Block) signed by a set of validators `VSet` to be all the prevotes and precommits from each validator in `VSet` from round `0` to round `round(Commit)` (along with some votes from other validators not in `VSet`) such that each vote by a validator in `VSet` can be justified.  For example, if `commit` includes a precommit signed by validator `VAL1`, and `VAL1` had precommitted block `B1` at `R1` and precommitted `B2` at `R2` where `R1 < R2`, then `VAL1`'s lock change at `R2` must be justified by a +2/3 set of prevotes for `B2` at `R2`.
 
-- **Lemma 3**: When a fork is detected by the existence of two conflicting [commits](Validators#Committing-a-Block), the intersection of the justification-vote-sets for both commits includes double-signing by at least +1/3 of the validator set. **Proof**: TODO
+- **Lemma 3**: When a fork is detected by the existence of two conflicting [commits](Validators#Committing-a-Block), the union of the justification-vote-sets for both commits includes double-signing by at least +1/3 of the validator set. **Proof**: TODO
 
 Though no protocol is provided here (yet) for the collection of justification votes in the event of a fork, for now let us note that for blockchains managed by publicly identified validators who can be externally incentivized to justify their votes (e.g. in the court of law or in the court of a public forum), forks are less of a concern than the [halting attack](#Halting-Attack).
 
