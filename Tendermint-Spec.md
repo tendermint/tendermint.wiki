@@ -6,7 +6,7 @@
 - [[Merkle Trees]]
 - [[Light Client Protocol]]
 - [[Ethereum VM]]
-- [[Permissions]]
+- [[Eris Permissions]]
 - [[Wire Protocol]]
 - [[P2P|P2P]]
 - [[Performance and Metrics]]
