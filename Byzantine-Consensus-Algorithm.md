@@ -14,6 +14,8 @@ The sequence `Propose -> Prevote -> Precommit` is called a "round". There may be
 - The designated proposer who was supposed to propose was not online.
 - The block proposed by the designated proposer was not valid.
 - The block proposed by the designated proposer did not propagate in time.
+- The block proposed was valid, but +2/3 of prevotes for the proposed block were not received in time for enough validator nodes.  Even though +2/3 of prevotes are necessary to progress to the next step, at least one validator may have voted `<nil>`.
+- The block proposed was valid, and +2/3 of prevotes were received for enough nodes, but +2/3 of precommits for the proposed block were not received for enough validator nodes.
 
 It is also possible for nodes to skip forward in rounds if sufficient evidence exists for it to do so safely.  These conditions are documented in the state transition section later.
 
@@ -39,7 +41,9 @@ It is also possible for nodes to skip forward in rounds if sufficient evidence e
    +--------------------------------------------------------------------+
 ```
 ## Terms
-- `NewHeight`, `Propose`, `Prevote`, `Precommit`, and `Commit` represent state machine states. (aka `RoundStep`).
+- The consensus process in deciding the next block (at some height `H`) is composed of one or many rounds.
+- `NewHeight`, `Propose`, `Prevote`, `Precommit`, and `Commit` represent state machine states of a round. (aka `RoundStep` or just "step").
+- Together, the height, round, and step describe the current state of a node.
 - To "prevote" or "precommit" something means to broadcast a [`prevote vote`](Block-Structure#vote) or [`precommit vote`](Block-Structure#vote) for something.
 - `(H,R)` refers to the consensus round `R` to decide a block at height `H`.
 - A vote "at `(H,R)`" is a vote signed with `(H,R)` in the [`sign-bytes`](Block-Structure#vote).
@@ -48,9 +52,13 @@ It is also possible for nodes to skip forward in rounds if sufficient evidence e
 
 ## Background Gossip
 
-Upon connection initiation and after each state machine transition, a peer broadcasts its new state (height, round, step) to all neighboring peers.
+The network is composed of optionally connected __nodes__.  Nodes that are directly connected to a particular node are called __peers__.
 
-Furthermore, there is constant and fairly throttled streams of information in the background, depending on the node's current height/round/step state, and the peer's professed height/round/step state.
+A node may not have a corresponding validator private key, but it nevertheless plays an active role in the consensus process by relaying relevant node-data, proposals, blocks, and votes to the right peers.  A node that has the private keys of an active validator and is engaged in signing votes is called a __validator node__.
+
+Upon connection initiation and after each state machine transition, a node broadcasts its new current state to all neighboring peers.
+
+Between two nodes there exist a `Connection`, and multipexed on top of this connection are fairly throttled `Channel`s of information.  Among some of these channels is implemented an epidemic gossip protocol to bring peers up to speed on the most recent state of consensus.  For example,
 
 - Nodes gossip `PartSet` parts of the current round's proposer's proposed block.  A LibSwift inspired algorithm is used to quickly broadcast blocks across the gossip network.
 - Nodes gossip prevotes/precommits.  NODE_A that is ahead of NODE_B can send NODE_B prevotes or precommits for NODE_B's current round or NODE_B's next round, to enable it to skip forward sooner.
