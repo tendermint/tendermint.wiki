@@ -70,9 +70,7 @@ There's more, but let's not get ahead of ourselves here.
 
 A proposal is signed and published by the designated proposer at each round.  The proposer is chosen by a deterministic and non-choking round robin selection algorithm that selects proposers in proportion to their voting power. (see [implementation](https://github.com/tendermint/tendermint/blob/develop/state/validator_set.go#L46))
 
-A proposal at `(H,R)` is composed of a proposed block of height `H`, and optionally a POL round number `POLRound`.
-- `POLRound` is set to the latest POL round known to the proposer where `POLRound` <= Proposer's current round.
-- If the proposer is locked on a block, it must include a `POLRound` in the proposal.
+A proposal at `(H,R)` is composed of a block and an optional `POLRound` which is included iff the proposer is locked on a block, and must be less than or equal to the current round.
 
 ### NewHeight Step (height:H) (Link)
 This is [declared at the bottom](#newheight-step-heighth) for clarity.
@@ -146,8 +144,10 @@ Define the _justification-vote-set_ `JSet(Commit)` of a [commit](Validators#Comm
 
 - **Lemma 3**: When a fork is detected by the existence of two conflicting [commits](Validators#Committing-a-Block), the union of the justification-vote-sets for both commits includes double-signing by at least +1/3 of the validator set. **Proof**: TODO
 
-Though no protocol is provided here (yet) for the collection of justification votes in the event of a fork, for now let us note that for blockchains managed by publicly identified validators who can be externally incentivized to justify their votes (e.g. in the court of law or in the court of a public forum), forks are less of a concern than the [halting attack](#Halting-Attack).
+What this means is that when there is a fork, an external process of review can determine the culprit by requesting justification for their actions.  The guilty party will emerge, or cannot provide the requested justification.
 
-## Halting Attack
+As a corollary, forks are less of a concern than the [halting problem](#Halting-Problem).
+
+## Halting Problem
 
 TODO
