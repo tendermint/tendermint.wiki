@@ -2,7 +2,7 @@
 
 At each height of the blockchain a round-based protocol is run to determine
 the next block. Each round is composed of three "steps" (`Propose`, `Prevote`, and
-`Precommit`), along with two special steps `Commit` and `NewHeight`.  _NOTE: We use the term "step" rather than "state" here to distinguish from application state in the rest of the documentation and code._
+`Precommit`), along with two special steps `Commit` and `NewHeight`.
 
 In the optimal scenario, the order of steps is:
 ```
