@@ -148,10 +148,14 @@ We say that a justification-vote-set or `JSet` _justifies a set of validators_ i
 
 As a corollary, when there is a fork, an external process of review can determine the blame by having each validator justify all of its round votes.  The external process is not defined by the Tendermint spec, but must involve the gathering of information in a censorship-resistant medium accessible to all validators, nodes, and thin-clients.  For example, a real-world cryptocurrency blockchain might coordinate on a predetermined public forum to decide on a fork.
 
-In any case, a subset of the validators through external means should coordinate to sign a reorg-document that chooses a fork.  If we further require that validators who sign such a reorg-document forego its collateral on all other forks, thin-clients can be assured by up to 1/6 of the bonded collateral (1/6 == 2/3 - 1/2).  Notice that no byzantine fault tolerant algorithm can come to consensus when +1/3 of validators are dishonest, yet a fork assumes that +1/3 of validators have been dishonest by double-signing or lock-changing without justification.  So, signing the reorg-document is a coordination problem that cannot be solved internally by any protocol.  It must be provided externally.
+### Censorship Attacks
 
-Assuming that the external coordination medium and protocol is robust, it follows that forks are less of a concern than the [halting problem](#Halting-Problem).
+Due to the definition of a block [commit](Validators#committing-a-block), any +1/3 coalition of validators can halt the blockchain by not broadcasting their votes.  Such a coalition can also censor particular transactions by rejecting blocks that include these transactions, though this would result in a significant proportion of block proposals to be rejected, which would slow down the utility of the overall blockchain network.  The malicious coalition might also broadcast votes in a trickle so as to grind the blockchain block commits to a near halt.
 
-## Halting Problem
+If a global active adversary were also involved, it can partition the network in such a way that it may appear that the wrong subset of validators were responsible for the slowdown.  This is not a limitation of Tendermint, but rather a limitation of all consensus protocols whose network is controlled by an active adversary.
 
-The halting problem is 
+### Overcoming Forks and Censorship Attacks
+
+For both types of attacks, a subset of the validators through external means should coordinate to sign a reorg-document that chooses a fork.  Clients should verify the signatures on the reorg-document and require that the validators be justified with a `JSet`, and make a judgement or prompt the end-user.  If we further require that validators who sign such a reorg-document forego its collateral on all other forks, thin-clients can be assured by up to 1/6 of the bonded collateral (1/6 == 2/3 - 1/2).  Notice that no byzantine fault tolerant algorithm can come to consensus when +1/3 of validators are dishonest, yet a fork assumes that +1/3 of validators have been dishonest by double-signing or lock-changing without justification.  So, signing the reorg-document is a coordination problem that cannot be solved internally by any protocol.  It must be provided externally.
+
+Assuming that the external coordination medium and protocol is robust, it follows that forks are less of a concern than [censorship attacks](#censorship-attacks).
