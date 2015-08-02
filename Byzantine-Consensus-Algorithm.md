@@ -152,7 +152,7 @@ As a corollary, when there is a fork, an external process of review can determin
 
 Due to the definition of a block [commit](Validators#committing-a-block), any +1/3 coalition of validators can halt the blockchain by not broadcasting their votes.  Such a coalition can also censor particular transactions by rejecting blocks that include these transactions, though this would result in a significant proportion of block proposals to be rejected, which would slow down the utility of the overall blockchain network.  The malicious coalition might also broadcast votes in a trickle so as to grind the blockchain block commits to a near halt.
 
-If a global active adversary were also involved, it can partition the network in such a way that it may appear that the wrong subset of validators were responsible for the slowdown.  This is not a limitation of Tendermint, but rather a limitation of all consensus protocols whose network is controlled by an active adversary.
+If a global active adversary were also involved, it can partition the network in such a way that it may appear that the wrong subset of validators were responsible for the slowdown.  This is not a limitation of Tendermint, but rather a limitation of all consensus protocols whose network is potentially controlled by an active adversary.
 
 ### Overcoming Forks and Censorship Attacks
 
