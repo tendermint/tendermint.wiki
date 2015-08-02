@@ -142,12 +142,16 @@ else, but this won't happen because +1/3 are locked and honest.
 ### Proof of Fork Accountability
 Define the _justification-vote-set_ `JSet(Commit)` of a [commit](Validators#Committing-a-Block) signed by a set of validators `VSet` to be all the prevotes and precommits from each validator in `VSet` from round `0` to round `round(Commit)` (along with some votes from other validators not in `VSet`) such that each vote by a validator in `VSet` can be justified.  For example, if `commit` includes a precommit signed by validator `VAL1`, and `VAL1` had precommitted block `B1` at `R1` and precommitted `B2` at `R2` where `R1 < R2`, then `VAL1`'s lock change at `R2` must be justified by a +2/3 set of prevotes for `B2` at `R2`.
 
+We say that a justification-vote-set or `JSet` _justifies a set of validators_ if all of their votes at a given height are justified by votes in the `JSet` and none of these validators had signed two conflicting votes of the same kind at the same height, vote, and step.
+
 - **Lemma 3**: When a fork is detected by the existence of two conflicting [commits](Validators#Committing-a-Block), the union of the justification-vote-sets for both commits includes double-signing by at least +1/3 of the validator set. **Proof**: TODO
 
-What this means is that when there is a fork, an external process of review can determine the culprit by requesting justification for their actions.  The guilty party will emerge, or cannot provide the requested justification.
+As a corollary, when there is a fork, an external process of review can determine the blame by having each validator justify all of its round votes.  The external process is not defined by the Tendermint spec, but must involve the gathering of information in a censorship-resistant medium accessible to all validators, nodes, and thin-clients.  For example, a real-world cryptocurrency blockchain might coordinate on a predetermined public forum to decide on a fork.
 
-As a corollary, forks are less of a concern than the [halting problem](#Halting-Problem).
+In any case, a subset of the validators through external means should coordinate to sign a reorg-document that chooses a fork.  If we further require that validators who sign such a reorg-document forego its collateral on all other forks, thin-clients can be assured by up to 1/6 of the bonded collateral (1/6 == 2/3 - 1/2).  Notice that no byzantine fault tolerant algorithm can come to consensus when +1/3 of validators are dishonest, yet a fork assumes that +1/3 of validators have been dishonest by double-signing or lock-changing without justification.  So, signing the reorg-document is a coordination problem that cannot be solved internally by any protocol.  It must be provided externally.
+
+Assuming that the external coordination medium and protocol is robust, it follows that forks are less of a concern than the [halting problem](#Halting-Problem).
 
 ## Halting Problem
 
-TODO
+The halting problem is 
