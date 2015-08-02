@@ -140,7 +140,7 @@ else, but this won't happen because +1/3 are locked and honest.
 **Proof**: TODO
 
 ### Proof of Fork Accountability
-Define the _justification-vote-set_ `JSet(Commit)` of a [commit](Validators#Committing-a-Block) signed by a set of validators `VSet` to be all the prevotes and precommits from each validator in `VSet` from round `0` to round `round(Commit)` (along with some votes from other validators not in `VSet`) such that each vote by a validator in `VSet` can be justified.  For example, if `commit` includes a precommit signed by validator `VAL1`, and `VAL1` had precommitted block `B1` at `R1` and precommitted `B2` at `R2` where `R1 < R2`, then `VAL1`'s lock change at `R2` must be justified by a +2/3 set of prevotes for `B2` at `R2`.
+Define the _justification-vote-set_ `JSet` of a [commit](Validators#Committing-a-Block) signed by a set of validators `VSet` to be all the prevotes and precommits from each validator in `VSet` from round `0` to the round of the commit (along with some votes from other validators not in `VSet`) such that each vote by a validator in `VSet` can be justified by votes in `JSet`.  For example, if `commit` includes a precommit signed by validator `VAL1`, and `VAL1` had precommitted block `B1` at `R1` and precommitted `B2` at `R2` where `R1 < R2`, then `VAL1`'s lock change at `R2` must be justified by a +2/3 set of prevotes for `B2` at `R2`.
 
 We say that a justification-vote-set or `JSet` _justifies a set of validators_ if all of their votes at a given height are justified by votes in the `JSet` and none of these validators had signed two conflicting votes of the same kind at the same height, vote, and step.
 
