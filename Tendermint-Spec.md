@@ -1,6 +1,6 @@
 - [[Introduction]]
-- [[Genesis State]]
 - [[Block Structure]]
+- [[Blockchain State]]
 - [[Validators]]
 - [[Byzantine Consensus Algorithm]]
 - [[Merkle Trees]]
