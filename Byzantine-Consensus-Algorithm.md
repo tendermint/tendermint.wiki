@@ -146,7 +146,7 @@ We say that a justification-vote-set or `JSet` _justifies a set of validators_ i
 
 - **Lemma 3**: When a fork is detected by the existence of two conflicting [commits](Validators#Committing-a-Block), the union of the justification-vote-sets for both commits includes double-signing by at least +1/3 of the validator set. **Proof**: TODO
 
-As a corollary, when there is a fork, an external process can determine the blame by requiring each validator to justify all of its round votes.  The external process is not defined by the Tendermint spec, but must involve the gathering of information in a censorship-resistant medium accessible to all validators, nodes, and thin-clients.  For example, a real-world cryptocurrency blockchain might coordinate on a predetermined public forum to decide on a fork.
+As a corollary, when there is a fork, an external process can determine the blame by requiring each validator to justify all of its round votes.  The external process is not defined by the Tendermint spec, but must involve the gathering of information in a censorship-resistant medium accessible to all validators, nodes, and thin-clients.  For example, a real-world cryptocurrency blockchain might coordinate on a predetermined public forum to decide on a fork.  Private blockchains administrated jointly by multiple organizations may legally require validators to publish justifications upon blockchain fork events.
 
 ### Censorship Attacks
 
