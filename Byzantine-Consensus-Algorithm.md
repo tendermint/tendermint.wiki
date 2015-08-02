@@ -2,7 +2,7 @@
 - The network is composed of optionally connected _nodes_.  Nodes directly connected to a particular node are called _peers_.
 - The consensus process in deciding the next block (at some _height_ `H`) is composed of one or many _rounds_.
 - `NewHeight`, `Propose`, `Prevote`, `Precommit`, and `Commit` represent state machine states of a round. (aka `RoundStep` or just "step").
-- A node is said to be _at a (certain) height, round, and step_, or `(H,R,S)`.  Sometimes the height is implied.  Sometimes both the height and round are implied.  Sometimes the step is omitted, as in `(H,R)`.
+- A node is said to be _at a (certain) height, round, and step_, or _at `(H,R,S)`_.  Sometimes the height is implied.  Sometimes both the height and round are implied.  Sometimes the step is omitted, as in `(H,R)`.
 - To _prevote_ or _precommit_ something means to broadcast a [_prevote vote_](Block-Structure#vote) or [_precommit vote_](Block-Structure#vote) for something.
 - A vote _at `(H,R)`_ is a vote signed with the bytes for `H` and `R` included in its [`sign-bytes`](Block-Structure#vote).
 - _+2/3_ is short for "2/3 or more"
@@ -24,7 +24,7 @@ The sequence `(Propose -> Prevote -> Precommit)` is called a _round_. There may 
 - The designated proposer was not online.
 - The block proposed by the designated proposer was not valid.
 - The block proposed by the designated proposer did not propagate in time.
-- The block proposed was valid, but +2/3 of prevotes for the proposed block were not received in time for enough validator nodes by the time they reached the `Precommit` step.  Even though +2/3 of prevotes are necessary to progress to the next step, at least one validator may have voted `<nil>`.
+- The block proposed was valid, but +2/3 of prevotes for the proposed block were not received in time for enough validator nodes by the time they reached the `Precommit` step.  Even though +2/3 of prevotes are necessary to progress to the next step, at least one validator may have voted `<nil>` or maliciously voted for something else.
 - The block proposed was valid, and +2/3 of prevotes were received for enough nodes, but +2/3 of precommits for the proposed block were not received for enough validator nodes.
 
 Some of these problems are resolved by moving onto the next round & proposer.  Others are resolved by increasing certain round timeout parameters over each successive round.
@@ -62,7 +62,7 @@ Between two nodes there exist a `Connection`, and multipexed on top of this conn
 - Nodes gossip prevotes for the proposed POL (proof-of-lock) round if one is proposed.
 - Nodes gossip to nodes lagging in blockchain height with block [validations](Block-Structure#validation) for older blocks.
 - Nodes opportunistically gossip `HasVote` messages to hint peers what votes it already has.
-- Nodes broadcast their current state to all neighboring peers. (but not not gossiped further)
+- Nodes broadcast their current state to all neighboring peers. (but is not gossiped further)
 
 There's more, but let's not get ahead of ourselves here.
 
