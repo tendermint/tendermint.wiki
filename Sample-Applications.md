@@ -1,3 +1,4 @@
+- [[DNS]](https://github.com/eris-ltd/mindy)
 - [[Payment Channels]]
 - [[Actually Secure Certificate Authority]]
 - [[Mesh Networks]]
