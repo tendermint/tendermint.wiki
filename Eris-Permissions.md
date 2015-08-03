@@ -28,6 +28,8 @@ RmRole           # rm a role from an account
 
 Root gives you every permission - it should only be used for development and for initializing a production chain. 
 
+The HasBase and HasRole permissions allow us to isolate contracts. Maybe they're unnecessary.
+
 The `genesis.json` specifies some initial accounts, along with their permissions. It also specifies the "global permissions", which are stored in account with address 0x00000000000000000000, and which are given by default to new accounts.
 
 Each account exposes a permission struct:
