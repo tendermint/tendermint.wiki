@@ -5,7 +5,7 @@
 - A node is said to be _at a (certain) height, round, and step_, or _at `(H,R,S)`_.  Sometimes the height is implied.  Sometimes both the height and round are implied.  Sometimes the step is omitted, as in `(H,R)`.
 - To _prevote_ or _precommit_ something means to broadcast a [_prevote vote_](Block-Structure#vote) or [_precommit vote_](Block-Structure#vote) for something.
 - A vote _at `(H,R)`_ is a vote signed with the bytes for `H` and `R` included in its [`sign-bytes`](Block-Structure#vote).
-- _+2/3_ is short for "2/3 or more"
+- _+2/3_ is short for "more than 2/3"
 - A set of +2/3 of prevotes for a particular block or `<nil>` at `(H,R)` is called a _proof-of-lock_ or _POL_ for short. _NOTE: A POL for `<nil>` may better be called a proof-of-unlock_
 
 ## State Machine Overview
