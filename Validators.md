@@ -5,7 +5,7 @@ As we'll see in the next section, not all validators have the same _voting power
 
 ### Terms
 
-- +2/3 is short for "2/3 or more"
+- +2/3 is short for "more than 2/3"
 
 ## Becoming a Validator
 
