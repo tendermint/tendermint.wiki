@@ -29,5 +29,5 @@ Links
 
 [Original STS paper by Whitfield Diffie, Paul C. van Oorschot and Michael J. Wiener](http://citeseerx.ist.psu.edu/viewdoc/download?doi=10.1.1.216.6107&rep=rep1&type=pdf)
 
-[Further work](https://dominictarr.github.io/secret-handshake-paper/shs.pdf)
+[Further work on secret handshakes](https://dominictarr.github.io/secret-handshake-paper/shs.pdf)
 
