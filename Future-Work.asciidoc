@@ -1,0 +1,1 @@
+* Use the chain as its own CA for its nodes and validators.
