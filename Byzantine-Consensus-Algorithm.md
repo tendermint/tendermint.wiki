@@ -102,6 +102,8 @@ Upon entering `Precommit`, each validator broadcasts its precommit vote.
 - Else, if the validator has a POLC at `(H,R)` for `<nil>`, it unlocks and precommits `<nil>`.
 - Else, it keeps the lock unchanged and precommits `<nil>`.
 
+A precommit for `<nil>` means "I didn’t see a PoLC for this round, but I did get +2/3 prevotes and waited a bit".
+
 The Precommit step ends:
 - After +2/3 precommits for `<nil>`.                               --> goto `Propose(H,R+1)`
 - After `timeoutPrecommit` after receiving any +2/3 precommits.    --> goto `Propose(H,R+1)`
