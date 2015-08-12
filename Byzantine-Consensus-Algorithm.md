@@ -81,9 +81,7 @@ Upon entering `Propose`:
 The `Propose` step ends:
 - After `timeoutProposeR` after entering `Propose`.                --> goto `Prevote(H,R)`
 - After receiving proposal block and all prevotes at `POLC-Round`. --> goto `Prevote(H,R)`
-- After any +2/3 prevotes received at `(H,R+1)`.                   --> goto `Prevote(H,R+1)`
-- After any +2/3 precommits received at `(H,R+1)`.                 --> goto `Precommit(H,R+1)`
-- After +2/3 precommits received for a particular block.           --> goto `Commit(H)`
+- After [common exit conditions](#common exit conditions)
 
 ### Prevote Step (height:H,round:R)
 Upon entering `Prevote`, each validator broadcasts its prevote vote.
@@ -96,9 +94,7 @@ Upon entering `Prevote`, each validator broadcasts its prevote vote.
 The `Prevote` step ends:
 - After +2/3 prevotes for a particular block or `<nil>`.           --> goto `Precommit(H,R)`
 - After `timeoutPrevote` after receiving any +2/3 prevotes.        --> goto `Precommit(H,R)`
-- After any +2/3 prevotes received at `(H,R+1)`.                   --> goto `Prevote(H,R+1)`
-- After any +2/3 precommits received at `(H,R+1)`.                 --> goto `Precommit(H,R+1)`
-- After +2/3 precommits received for a particular block.           --> goto `Commit(H)`
+- After [common exit conditions](#common-exit-conditions)
 
 ### Precommit Step (height:H,round:R)
 Upon entering `Precommit`, each validator broadcasts its precommit vote.
@@ -107,11 +103,14 @@ Upon entering `Precommit`, each validator broadcasts its precommit vote.
 - Else, it keeps the lock unchanged and precommits `<nil>`.
 
 The Precommit step ends:
-- After +2/3 precommits for a particular block.                    --> goto `Commit(H)`
 - After +2/3 precommits for `<nil>`.                               --> goto `Propose(H,R+1)`
 - After `timeoutPrecommit` after receiving any +2/3 precommits.    --> goto `Propose(H,R+1)`
-- After any +2/3 prevotes received at `(H,R+1)`.                   --> goto `Prevote(H,R+1)`
-- After any +2/3 precommits received at `(H,R+1)`.                 --> goto `Precommit(H,R+1)`
+- After [common exit conditions](#common exit conditions)
+
+#### common exit conditions
+- After +2/3 precommits for a particular block.                    --> goto `Commit(H)`
+- After any +2/3 prevotes received at `(H,R+x)`.                   --> goto `Prevote(H,R+x)`
+- After any +2/3 precommits received at `(H,R+x)`.                 --> goto `Precommit(H,R+x)`
 
 ### Commit Step (height:H)
 - Set `CommitTime = now()`
