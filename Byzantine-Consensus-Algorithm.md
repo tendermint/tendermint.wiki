@@ -2,11 +2,11 @@
 - The network is composed of optionally connected _nodes_.  Nodes directly connected to a particular node are called _peers_.
 - The consensus process in deciding the next block (at some _height_ `H`) is composed of one or many _rounds_.
 - `NewHeight`, `Propose`, `Prevote`, `Precommit`, and `Commit` represent state machine states of a round. (aka `RoundStep` or just "step").
-- A node is said to be _at a given height, round, and step_, or _at `(H,R,S)`_, or _at `(H,R)`_ in short to omit the step.
-- To _prevote_ or _precommit_ something means to broadcast a [_prevote vote_](Block-Structure#vote) or [_precommit vote_](Block-Structure#vote) for something.
-- A vote _at `(H,R)`_ is a vote signed with the bytes for `H` and `R` included in its [`sign-bytes`](Block-Structure#vote).
+- A node is said to be _at_ a given height, round, and step, or at `(H,R,S)`, or at `(H,R)` in short to omit the step.
+- To _prevote_ or _precommit_ something means to broadcast a [prevote vote](Block-Structure#vote) or [precommit vote](Block-Structure#vote) for something.
+- A vote _at_ `(H,R)` is a vote signed with the bytes for `H` and `R` included in its [`sign-bytes`](Block-Structure#vote).
 - _+2/3_ is short for "more than 2/3"
-- A set of +2/3 of prevotes for a particular block or `<nil>` at `(H,R)` is called a _proof-of-lockchange_ or _POLC_ for short.
+- A set of +2/3 of prevotes for a particular block or `<nil>` at `(H,R)` is called a _proof-of-lock-change_ or _POLC_ for short.
 
 ## State Machine Overview
 
@@ -59,7 +59,7 @@ Between two nodes there exist a `Connection`, and multipexed on top of this conn
 
 - Nodes gossip `PartSet` parts of the current round's proposer's proposed block.  A LibSwift inspired algorithm is used to quickly broadcast blocks across the gossip network.
 - Nodes gossip prevote/precommit votes.  A node NODE_A that is ahead of NODE_B can send NODE_B prevotes or precommits for NODE_B's current (or future) round to enable it to progress forward.
-- Nodes gossip prevotes for the proposed POLC (proof-of-lockchange) round if one is proposed.
+- Nodes gossip prevotes for the proposed POLC (proof-of-lock-change) round if one is proposed.
 - Nodes gossip to nodes lagging in blockchain height with block [validations](Block-Structure#validation) for older blocks.
 - Nodes opportunistically gossip `HasVote` messages to hint peers what votes it already has.
 - Nodes broadcast their current state to all neighboring peers. (but is not gossiped further)
@@ -72,8 +72,7 @@ A proposal is signed and published by the designated proposer at each round.  Th
 
 A proposal at `(H,R)` is composed of a block and an optional latest `POLC-Round <= R` which is included iff the proposer knows of one.  This hints the network to allow nodes to unlock (when safe) to ensure the liveness property.
 
-### NewHeight Step (height:H) (Link)
-This is [declared at the bottom](#newheight-step-heighth) for clarity.
+## State Machine Spec
 
 ### Propose Step (height:H,round:R)
 Upon entering `Propose`:
@@ -89,7 +88,7 @@ The `Propose` step ends:
 ### Prevote Step (height:H,round:R)
 Upon entering `Prevote`, each validator broadcasts its prevote vote.
 
-- First, if the validator is locked on a block since `LastLockRound` but now has a proof-of-lockchange for something else at round `POLC-Round` where `LastLockRound < POLC-Round <= R`, then it unlocks.
+- First, if the validator is locked on a block since `LastLockRound` but now has a POLC for something else at round `POLC-Round` where `LastLockRound < POLC-Round <= R`, then it unlocks.
 - If the validator is still locked on a block, it prevotes that.
 - Else, if the proposed block from `Propose(H,R)` is good, it prevotes that.
 - Else, if the proposal is invalid or wasn't received on time, it prevotes `<nil>`.
@@ -104,8 +103,8 @@ The `Prevote` step ends:
 ### Precommit Step (height:H,round:R)
 Upon entering `Precommit`, each validator broadcasts its precommit vote.
 - If the validator has a POLC at `(H,R)` for a particular block `B`, it (re)locks (or changes lock to) and precommits `B` and sets `LastLockRound = R`.
-- Else, if the validator had seen +2/3 of prevotes for `<nil>`, it unlocks and precommits `<nil>`.
-- Else, if +2/3 of prevotes for a particular block or `<nil>` is not received on time, it keeps the lock unchanged and precommits `<nil>`.
+- Else, if the validator has a POLC at `(H,R)` for `<nil>`, it unlocks and precommits `<nil>`.
+- Else, it keeps the lock unchanged and precommits `<nil>`.
 
 The Precommit step ends:
 - After +2/3 precommits for a particular block.                    --> goto `Commit(H)`
@@ -126,25 +125,17 @@ The Precommit step ends:
 ## Proofs
 
 ### Proof of Safety
-- Assume that at most -1/3 of the voting power of validators is malicious (e.g. not honest).
-- If a good validator commits at round `R`, it's because it saw +2/3 of precommits at round `R`.
-- This implies that +1/3 of honest nodes are still locked at round `R+1`.
-- These locked validators will remain locked until they see +2/3 prevote for something
-else, but this won't happen because +1/3 are locked and honest.
+Assume that at most -1/3 of the voting power of validators is byzantine.  If a good validator commits block `B` at round `R`, it's because it saw +2/3 of precommits at round `R`. This implies that +1/3 of honest nodes are still locked at round `R' > R`.  These locked validators will remain locked until they see a POLC at `R' > R`, but this won't happen because +1/3 are locked and honest, so at most -2/3 are available to vote for anything other than `B`.
 
 ### Proof of Liveness
-- **Lemma 1**: If +1/3 good nodes are locked on two different blocks, a proposers' `POLC-Round` will eventually cause nodes locked from the earlier round to unlock.
-**Proof**: `timeoutProposalR` increments with round `R`, while the size of a proposal are capped, so eventually we'll be able to "fully gossip" the block & POLC.
-
-- **Lemma 2**: If a good node is at round `R`, neighboring good nodes will soon catch up to round `R`.
-**Proof**: TODO
+If +1/3 good nodes are locked on two different blocks from different rounds, a proposers' `POLC-Round` will eventually cause nodes locked from the earlier round to unlock.  Eventually, the designated proposer will be one that is aware of a POLC at the later round.  Also, `timeoutProposalR` increments with round `R`, while the size of a proposal are capped, so eventually the network is able to "fully gossip" the whole proposal (e.g. the block & POLC).
 
 ### Proof of Fork Accountability
 Define the _justification-vote-set_ `JSet` of a [commit](Validators#Committing-a-Block) signed by a set of validators `VSet` to be all the prevotes and precommits from each validator in `VSet` from round `0` to the round of the commit (along with some votes from other validators not in `VSet`) such that each vote by a validator in `VSet` can be justified by votes in `JSet`.  For example, if `commit` includes a precommit signed by validator `VAL1`, and `VAL1` had precommitted block `B1` at `R1` and precommitted `B2` at `R2` where `R1 < R2`, then `VAL1`'s lock change at `R2` must be justified by a +2/3 set of prevotes for `B2` at `R2`.
 
 We say that a justification-vote-set or `JSet` _justifies a set of validators_ if all of their votes at a given height are justified by votes in the `JSet` and none of these validators had signed two conflicting votes of the same kind at the same height, vote, and step.
 
-- **Lemma 3**: When a fork is detected by the existence of two conflicting [commits](Validators#Committing-a-Block), the union of the justification-vote-sets for both commits includes double-signing by at least +1/3 of the validator set. **Proof**: TODO
+- **Lemma**: When a fork is detected by the existence of two conflicting [commits](Validators#Committing-a-Block), the union of the justification-vote-sets for both commits includes double-signing by at least +1/3 of the validator set. **Proof**: TODO
 
 As a corollary, when there is a fork, an external process can determine the blame by requiring each validator to justify all of its round votes.  The external process is not defined by the Tendermint spec, but must involve the gathering of information in a censorship-resistant medium accessible to all validators, nodes, and thin-clients.  For example, a real-world cryptocurrency blockchain might coordinate on a predetermined public forum to decide on a fork.  Private blockchains administrated jointly by multiple organizations may legally require validators to publish justifications upon blockchain fork events.
 
