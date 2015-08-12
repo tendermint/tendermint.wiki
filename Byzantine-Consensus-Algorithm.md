@@ -81,7 +81,7 @@ Upon entering `Propose`:
 The `Propose` step ends:
 - After `timeoutProposeR` after entering `Propose`.                --> goto `Prevote(H,R)`
 - After receiving proposal block and all prevotes at `POLC-Round`. --> goto `Prevote(H,R)`
-- After [common exit conditions](#common exit conditions)
+- After [common exit conditions](#common-exit-conditions)
 
 ### Prevote Step (height:H,round:R)
 Upon entering `Prevote`, each validator broadcasts its prevote vote.
@@ -105,7 +105,7 @@ Upon entering `Precommit`, each validator broadcasts its precommit vote.
 The Precommit step ends:
 - After +2/3 precommits for `<nil>`.                               --> goto `Propose(H,R+1)`
 - After `timeoutPrecommit` after receiving any +2/3 precommits.    --> goto `Propose(H,R+1)`
-- After [common exit conditions](#common exit conditions)
+- After [common exit conditions](#common-exit-conditions)
 
 #### common exit conditions
 - After +2/3 precommits for a particular block.                    --> goto `Commit(H)`
