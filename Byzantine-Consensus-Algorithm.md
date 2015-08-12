@@ -156,6 +156,6 @@ Assuming that the external coordination medium and protocol is robust, it follow
 
 - When a validator is locked on block `B` by a PoLC at round `R`, it must precommit `B` (rather than `<nil>`), and change the definition of "lock-change" to exclude `<nil>` precommits.
 
-This is a safe modification to the protocol, but the proof is more complicated.
+This is a safe modification to the protocol, but the proof of safety is more complicated.
 
 Once there is a commit for `B1` at `R1`, there won’t be another commit for `B2` at `R2`,  `R1 < R2`.  Consider the first validator to justifiably unlock after precommitting `B1` at `R1`.  This validator must have seen a PoLC for `B2` at `R2` where `R1 < R2`.  But by our assumption, there are at least +1/3 that changed their lock from `B1` to `B2` without justification, in this PoLC for `B2` at `R2`.
