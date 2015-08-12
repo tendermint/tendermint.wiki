@@ -2,11 +2,11 @@
 - The network is composed of optionally connected _nodes_.  Nodes directly connected to a particular node are called _peers_.
 - The consensus process in deciding the next block (at some _height_ `H`) is composed of one or many _rounds_.
 - `NewHeight`, `Propose`, `Prevote`, `Precommit`, and `Commit` represent state machine states of a round. (aka `RoundStep` or just "step").
-- A node is said to be _at a (certain) height, round, and step_, or _at `(H,R,S)`_.  Sometimes the height is implied.  Sometimes both the height and round are implied.  Sometimes the step is omitted, as in `(H,R)`.
+- A node is said to be _at a given height, round, and step_, or _at `(H,R,S)`_, or _at `(H,R)`_ in short to omit the step.
 - To _prevote_ or _precommit_ something means to broadcast a [_prevote vote_](Block-Structure#vote) or [_precommit vote_](Block-Structure#vote) for something.
 - A vote _at `(H,R)`_ is a vote signed with the bytes for `H` and `R` included in its [`sign-bytes`](Block-Structure#vote).
 - _+2/3_ is short for "more than 2/3"
-- A set of +2/3 of prevotes for a particular block or `<nil>` at `(H,R)` is called a _proof-of-lock_ or _POL_ for short. _NOTE: A POL for `<nil>` may better be called a proof-of-unlock_
+- A set of +2/3 of prevotes for a particular block or `<nil>` at `(H,R)` is called a _proof-of-lockchange_ or _POLC_ for short.
 
 ## State Machine Overview
 
@@ -58,8 +58,8 @@ A node may not have a corresponding validator private key, but it nevertheless p
 Between two nodes there exist a `Connection`, and multipexed on top of this connection are fairly throttled `Channel`s of information.  An epidemic gossip protocol is implemented among some of these channels to bring peers up to speed on the most recent state of consensus.  For example,
 
 - Nodes gossip `PartSet` parts of the current round's proposer's proposed block.  A LibSwift inspired algorithm is used to quickly broadcast blocks across the gossip network.
-- Nodes gossip prevote/precommit votes.  NODE_A that is ahead of NODE_B can send NODE_B prevotes or precommits for NODE_B's current round or NODE_B's next round, to enable it to progress to the next round.
-- Nodes gossip prevotes for the proposed POL (proof-of-lock) round if one is proposed.
+- Nodes gossip prevote/precommit votes.  A node NODE_A that is ahead of NODE_B can send NODE_B prevotes or precommits for NODE_B's current (or future) round to enable it to progress forward.
+- Nodes gossip prevotes for the proposed POLC (proof-of-lockchange) round if one is proposed.
 - Nodes gossip to nodes lagging in blockchain height with block [validations](Block-Structure#validation) for older blocks.
 - Nodes opportunistically gossip `HasVote` messages to hint peers what votes it already has.
 - Nodes broadcast their current state to all neighboring peers. (but is not gossiped further)
@@ -70,7 +70,7 @@ There's more, but let's not get ahead of ourselves here.
 
 A proposal is signed and published by the designated proposer at each round.  The proposer is chosen by a deterministic and non-choking round robin selection algorithm that selects proposers in proportion to their voting power. (see [implementation](https://github.com/tendermint/tendermint/blob/develop/state/validator_set.go#L46))
 
-A proposal at `(H,R)` is composed of a block and an optional `POLRound` which is included iff the proposer is locked on a block, and must be less than or equal to the current round.
+A proposal at `(H,R)` is composed of a block and an optional latest `POLC-Round <= R` which is included iff the proposer knows of one.  This hints the network to allow nodes to unlock (when safe) to ensure the liveness property.
 
 ### NewHeight Step (height:H) (Link)
 This is [declared at the bottom](#newheight-step-heighth) for clarity.
@@ -80,48 +80,48 @@ Upon entering `Propose`:
 - The designated proposer proposes a block at `(H,R)`.
 
 The `Propose` step ends:
-- After `timeoutProposeR` after entering `Propose`.              --> goto `Prevote(H,R)`
-- After receiving proposal block and all prevotes at `POLRound`. --> goto `Prevote(H,R)`
-- After any +2/3 prevotes received at `(H,R+1)`.                 --> goto `Prevote(H,R+1)`
-- After any +2/3 precommits received at `(H,R+1)`.               --> goto `Precommit(H,R+1)`
-- After +2/3 precommits received for a particular block.         --> goto `Commit(H)`
+- After `timeoutProposeR` after entering `Propose`.                --> goto `Prevote(H,R)`
+- After receiving proposal block and all prevotes at `POLC-Round`. --> goto `Prevote(H,R)`
+- After any +2/3 prevotes received at `(H,R+1)`.                   --> goto `Prevote(H,R+1)`
+- After any +2/3 precommits received at `(H,R+1)`.                 --> goto `Precommit(H,R+1)`
+- After +2/3 precommits received for a particular block.           --> goto `Commit(H)`
 
 ### Prevote Step (height:H,round:R)
 Upon entering `Prevote`, each validator broadcasts its prevote vote.
 
-- First, if the validator is locked on a block proposed at round `OldLockRound` but now has a proof-of-lock for something else at round `POLRound` where `OldLockRound < POLRound <= R`, then it unlocks.
+- First, if the validator is locked on a block since `LastLockRound` but now has a proof-of-lockchange for something else at round `POLC-Round` where `LastLockRound < POLC-Round <= R`, then it unlocks.
 - If the validator is still locked on a block, it prevotes that.
 - Else, if the proposed block from `Propose(H,R)` is good, it prevotes that.
 - Else, if the proposal is invalid or wasn't received on time, it prevotes `<nil>`.
 
 The `Prevote` step ends:
-- After +2/3 prevotes for a particular block or `<nil>`.         --> goto `Precommit(H,R)`
-- After `timeoutPrevote` after receiving any +2/3 prevotes.      --> goto `Precommit(H,R)`
-- After any +2/3 prevotes received at `(H,R+1)`.                 --> goto `Prevote(H,R+1)`
-- After any +2/3 precommits received at `(H,R+1)`.               --> goto `Precommit(H,R+1)`
-- After +2/3 precommits received for a particular block.         --> goto `Commit(H)`
+- After +2/3 prevotes for a particular block or `<nil>`.           --> goto `Precommit(H,R)`
+- After `timeoutPrevote` after receiving any +2/3 prevotes.        --> goto `Precommit(H,R)`
+- After any +2/3 prevotes received at `(H,R+1)`.                   --> goto `Prevote(H,R+1)`
+- After any +2/3 precommits received at `(H,R+1)`.                 --> goto `Precommit(H,R+1)`
+- After +2/3 precommits received for a particular block.           --> goto `Commit(H)`
 
 ### Precommit Step (height:H,round:R)
 Upon entering `Precommit`, each validator broadcasts its precommit vote.
-- If the validator had seen +2/3 of prevotes for a particular block from `Prevote(H,R)`, it locks (changes lock to) that block and precommits that block.
+- If the validator has a POLC at `(H,R)` for a particular block `B`, it (re)locks (or changes lock to) and precommits `B` and sets `LastLockRound = R`.
 - Else, if the validator had seen +2/3 of prevotes for `<nil>`, it unlocks and precommits `<nil>`.
-- Else, if +2/3 of prevotes for a particular block or `<nil>` is not received on time, it precommits what it's locked on, or `<nil>`.
+- Else, if +2/3 of prevotes for a particular block or `<nil>` is not received on time, it keeps the lock unchanged and precommits `<nil>`.
 
 The Precommit step ends:
-- After +2/3 precommits for a particular block.                  --> goto `Commit(H)`
-- After +2/3 precommits for `<nil>`.                             --> goto `Propose(H,R+1)`
-- After `timeoutPrecommit` after receiving any +2/3 precommits.  --> goto `Propose(H,R+1)`
-- After any +2/3 prevotes received at `(H,R+1)`.                 --> goto `Prevote(H,R+1)`
-- After any +2/3 precommits received at `(H,R+1)`.               --> goto `Precommit(H,R+1)`
+- After +2/3 precommits for a particular block.                    --> goto `Commit(H)`
+- After +2/3 precommits for `<nil>`.                               --> goto `Propose(H,R+1)`
+- After `timeoutPrecommit` after receiving any +2/3 precommits.    --> goto `Propose(H,R+1)`
+- After any +2/3 prevotes received at `(H,R+1)`.                   --> goto `Prevote(H,R+1)`
+- After any +2/3 precommits received at `(H,R+1)`.                 --> goto `Precommit(H,R+1)`
 
 ### Commit Step (height:H)
 - Set `CommitTime = now()`
-- Wait until block is received.                                  --> goto `NewHeight(H+1)`
+- Wait until block is received.                                    --> goto `NewHeight(H+1)`
 
 ### NewHeight Step (height:H)
 - Move `Precommits` to `LastCommit` and increment height.
 - Set `StartTime = CommitTime+timeoutCommit`
-- Wait until `StartTime` to receive straggler commits.           --> goto `Propose(H,0)`
+- Wait until `StartTime` to receive straggler commits.             --> goto `Propose(H,0)`
 
 ## Proofs
 
@@ -133,8 +133,8 @@ The Precommit step ends:
 else, but this won't happen because +1/3 are locked and honest.
 
 ### Proof of Liveness
-- **Lemma 1**: If +1/3 good nodes are locked on two different blocks, a proposers' `POLRound` will eventually cause nodes locked from the earlier round to unlock.
-**Proof**: `timeoutProposalR` increments with round `R`, while the size of a proposal are capped, so eventually we'll be able to "fully gossip" the block & POL.
+- **Lemma 1**: If +1/3 good nodes are locked on two different blocks, a proposers' `POLC-Round` will eventually cause nodes locked from the earlier round to unlock.
+**Proof**: `timeoutProposalR` increments with round `R`, while the size of a proposal are capped, so eventually we'll be able to "fully gossip" the block & POLC.
 
 - **Lemma 2**: If a good node is at round `R`, neighboring good nodes will soon catch up to round `R`.
 **Proof**: TODO
