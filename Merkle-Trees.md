@@ -17,7 +17,7 @@ In Ethereum, the analog is the [Patricia trie](http://en.wikipedia.org/wiki/Radi
 
 ## Simple Tree
 
-For smaller static data structures that don't require immutable snapshots or mutability, use the Simple Tree.  The transactions and validation signatures of a block are hashed using this simple merkle tree logic.
+For merkelizing smaller static lists, use the Simple Tree.  The transactions and validation signatures of a block are hashed using this simple merkle tree logic.
 
 If the number of items is not a power of two, the tree will not be full and some leaf nodes will be at different levels. Simple Tree tries to keep both sides of the tree the same size, but the left side may be one greater.
 
@@ -37,3 +37,7 @@ If the number of items is not a power of two, the tree will not be full and some
   / \             / \                / \     / \     / \        
  h0  h1          h3  h4             h0  h1  h2  h3  h4  h5      
 ```
+
+### Simple Tree with Dictionaries
+
+The Simple Tree is used to merkelize a list of items, so to merkelize a (short) dictionary of key-value pairs, encode the dictionary as an ordered list of `KVPair` structs.  The block hash is such a hash derived from all the fields of the block `Header`.  The state hash is similarly derived.
