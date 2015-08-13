@@ -20,13 +20,11 @@ All future communications can now be encrypted using the shared secret and the g
 
 Caveat
 ------
-This system is still vulnerable to a Man-In-The-Middle attack if the persistent public key of the remote node is not known in advance. The only way to mitigate this is with a public key authentication system, such as the Web-of-Trust or Certificate Authorities. In our case, we can use the blockchain itself as a certificate authority to ensure that we are connected to at least one validator [TODO!](Future-Work).
+This system is still vulnerable to a Man-In-The-Middle attack if the persistent public key of the remote node is not known in advance. The only way to mitigate this is with a public key authentication system, such as the Web-of-Trust or Certificate Authorities. In our case, we can use the blockchain itself as a certificate authority to ensure that we are connected to at least one validator [TODO](Future-Work).
 
 Links
 ------
 
-[Implementation](https://github.com/tendermint/tendermint/blob/develop/p2p/secret_connection.go#L49 for implementation)
-
-[Original STS paper by Whitfield Diffie, Paul C. van Oorschot and Michael J. Wiener](http://citeseerx.ist.psu.edu/viewdoc/download?doi=10.1.1.216.6107&rep=rep1&type=pdf)
-
-[Further work on secret handshakes](https://dominictarr.github.io/secret-handshake-paper/shs.pdf)
+- [Implementation](https://github.com/tendermint/tendermint/blob/develop/p2p/secret_connection.go#L49 for implementation)
+- [Original STS paper by Whitfield Diffie, Paul C. van Oorschot and Michael J. Wiener](http://citeseerx.ist.psu.edu/viewdoc/download?doi=10.1.1.216.6107&rep=rep1&type=pdf)
+- [Further work on secret handshakes](https://dominictarr.github.io/secret-handshake-paper/shs.pdf)
