@@ -152,11 +152,3 @@ If a global active adversary were also involved, it can partition the network in
 For both types of attacks, a subset of the validators through external means should coordinate to sign a reorg-proposal that chooses a fork and the initial subset of validators with their aggregate `JSet`.  Clients should verify the signatures on the reorg-proposal, validate the `JSet`, and make a judgement or prompt the end-user for a decision.  For example, a phone wallet app may prompt the user with a security warning, while a refrigerator may accept any reorg-proposal signed by +1/2 of the original validators.  If we further require that validators who sign such a reorg-proposal forego its collateral on all other forks, thin-clients can be assured by up to 1/6 of the bonded collateral (1/6 == 2/3 - 1/2).  Notice that no byzantine fault tolerant algorithm can come to consensus when +1/3 of validators are dishonest, yet a fork assumes that +1/3 of validators have been dishonest by double-signing or lock-changing without justification.  So, signing the reorg-proposal is a coordination problem that cannot be solved internally by any protocol -- not even Tendermint.  It must be provided externally.
 
 Assuming that the external coordination medium and protocol is robust, it follows that forks are less of a concern than [censorship attacks](#censorship-attacks).
-
-### Modifications
-
-- When a validator is locked on block `B` by a PoLC at round `R`, it must precommit `B` (rather than `<nil>`), and change the definition of "lock-change" to exclude `<nil>` precommits.
-
-This is a safe modification to the protocol, but the proof of safety is more complicated.
-
-Once there is a commit for `B1` at `R1`, there won’t be another commit for `B2` at `R2`,  `R1 < R2`.  Consider the first validator to justifiably unlock after precommitting `B1` at `R1`.  This validator must have seen a PoLC for `B2` at `R2` where `R1 < R2`.  But by our assumption, there are at least +1/3 that changed their lock from `B1` to `B2` without justification, in this PoLC for `B2` at `R2`.
