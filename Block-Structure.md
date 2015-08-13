@@ -21,7 +21,7 @@ The block `Data` is composed of:
 The block `Validation` is composed of:
 - `Precommits ([]Vote)`: a list of [`precommit votes`](#vote)
 
-#### Vote
+### Vote
 A `Vote` is composed of:
 - `Height (int)`: The block height being decided on
 - `Round (int)`: The consensus round number, starting with 0
@@ -29,6 +29,14 @@ A `Vote` is composed of:
 - `BlockHash ([]byte)`: The [`block hash`](#block-hash) of a valid block, or `nil`
 - `BlockParts (PartSetHeader)`: The corresponding [`partset header`](#partset-header), or `x0000` if the `block hash` is `nil`
 - `Signature (Signature)`: The signature of this `Vote`'s `sign-bytes`, which is just the binary encoding of the `Vote` excluding the `Signature` field.
+
+#### Vote Sign Bytes
+The `sign-bytes` of a transaction is produced by taking a [`stable-json`](https://github.com/substack/json-stable-stringify)-like deterministic JSON [`wire`](Wire-Protocol) encoding of the vote (excluding the `Signature` field), and wrapping it with `{"chain_id":"tendermint","vote":...}`.
+
+For example, a precommit vote might have the following `sign-bytes`:
+
+```json
+{"chain_id":"tendermint","vote":{"block_hash":"611801F57B4CE378DF1A3FFF1216656E89209A99","block_parts_header":{"hash":"B46697379DBE0774CC2C3B656083F07CA7E0F9CE","total":123},"height":1234,"round":1,"type":2}}```
 
 ### Block Hash
 
