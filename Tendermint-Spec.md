@@ -5,7 +5,6 @@
 - [[Byzantine Consensus Algorithm]]
 - [[Merkle Trees]]
 - [[Light Client Protocol]]
-- [[Ethereum VM]]
 - [[Eris Permissions]]
 - [[Wire Protocol]]
 - [[P2P|P2P]]
