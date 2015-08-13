@@ -41,7 +41,11 @@ For example, a precommit vote might have the following `sign-bytes`:
 
 ### Block Hash
 
+The block hash is the [Simple Tree hash](Merkle-Trees#simple-tree-with-dictionaries) of the fields of the block `Header` encoded as a list of `KVPair`s.
+
 ### State Hash
+
+The state hash is the [Simple Tree hash](Merkle-Trees#simple-tree-with-dictionaries) of the state's fields (e.g. `BondedValidators`, `UnbondingValidators`, `Accounts`, `ValidatorInfos`, and `NameRegistry`) encoded as a list of `KVPair`s.  This state hash is recursively included in the block `Header` and thus the [block hash](#block-hash) indirectly.
 
 ### Transaction
 There are several transaction types:
