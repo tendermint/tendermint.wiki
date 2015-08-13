@@ -6,7 +6,7 @@
 - To _prevote_ or _precommit_ something means to broadcast a [prevote vote](Block-Structure#vote) or [precommit vote](Block-Structure#vote) for something.
 - A vote _at_ `(H,R)` is a vote signed with the bytes for `H` and `R` included in its [`sign-bytes`](Block-Structure#vote).
 - _+2/3_ is short for "more than 2/3"
-- A set of +2/3 of prevotes for a particular block or `<nil>` at `(H,R)` is called a _proof-of-lock-change_ or _POLC_ for short.
+- A set of +2/3 of prevotes for a particular block or `<nil>` at `(H,R)` is called a _proof-of-lock-change_ or _PoLC_ for short.
 
 ## State Machine Overview
 
@@ -59,7 +59,7 @@ Between two nodes there exist a `Connection`, and multipexed on top of this conn
 
 - Nodes gossip `PartSet` parts of the current round's proposer's proposed block.  A LibSwift inspired algorithm is used to quickly broadcast blocks across the gossip network.
 - Nodes gossip prevote/precommit votes.  A node NODE_A that is ahead of NODE_B can send NODE_B prevotes or precommits for NODE_B's current (or future) round to enable it to progress forward.
-- Nodes gossip prevotes for the proposed POLC (proof-of-lock-change) round if one is proposed.
+- Nodes gossip prevotes for the proposed PoLC (proof-of-lock-change) round if one is proposed.
 - Nodes gossip to nodes lagging in blockchain height with block [validations](Block-Structure#validation) for older blocks.
 - Nodes opportunistically gossip `HasVote` messages to hint peers what votes it already has.
 - Nodes broadcast their current state to all neighboring peers. (but is not gossiped further)
@@ -70,7 +70,7 @@ There's more, but let's not get ahead of ourselves here.
 
 A proposal is signed and published by the designated proposer at each round.  The proposer is chosen by a deterministic and non-choking round robin selection algorithm that selects proposers in proportion to their voting power. (see [implementation](https://github.com/tendermint/tendermint/blob/develop/state/validator_set.go#L46))
 
-A proposal at `(H,R)` is composed of a block and an optional latest `POLC-Round <= R` which is included iff the proposer knows of one.  This hints the network to allow nodes to unlock (when safe) to ensure the liveness property.
+A proposal at `(H,R)` is composed of a block and an optional latest `PoLC-Round <= R` which is included iff the proposer knows of one.  This hints the network to allow nodes to unlock (when safe) to ensure the liveness property.
 
 ## State Machine Spec
 
@@ -80,13 +80,13 @@ Upon entering `Propose`:
 
 The `Propose` step ends:
 - After `timeoutProposeR` after entering `Propose`.                --> goto `Prevote(H,R)`
-- After receiving proposal block and all prevotes at `POLC-Round`. --> goto `Prevote(H,R)`
+- After receiving proposal block and all prevotes at `PoLC-Round`. --> goto `Prevote(H,R)`
 - After [common exit conditions](#common-exit-conditions)
 
 ### Prevote Step (height:H,round:R)
 Upon entering `Prevote`, each validator broadcasts its prevote vote.
 
-- First, if the validator is locked on a block since `LastLockRound` but now has a POLC for something else at round `POLC-Round` where `LastLockRound < POLC-Round <= R`, then it unlocks.
+- First, if the validator is locked on a block since `LastLockRound` but now has a PoLC for something else at round `PoLC-Round` where `LastLockRound < PoLC-Round <= R`, then it unlocks.
 - If the validator is still locked on a block, it prevotes that.
 - Else, if the proposed block from `Propose(H,R)` is good, it prevotes that.
 - Else, if the proposal is invalid or wasn't received on time, it prevotes `<nil>`.
@@ -98,8 +98,8 @@ The `Prevote` step ends:
 
 ### Precommit Step (height:H,round:R)
 Upon entering `Precommit`, each validator broadcasts its precommit vote.
-- If the validator has a POLC at `(H,R)` for a particular block `B`, it (re)locks (or changes lock to) and precommits `B` and sets `LastLockRound = R`.
-- Else, if the validator has a POLC at `(H,R)` for `<nil>`, it unlocks and precommits `<nil>`.
+- If the validator has a PoLC at `(H,R)` for a particular block `B`, it (re)locks (or changes lock to) and precommits `B` and sets `LastLockRound = R`.
+- Else, if the validator has a PoLC at `(H,R)` for `<nil>`, it unlocks and precommits `<nil>`.
 - Else, it keeps the lock unchanged and precommits `<nil>`.
 
 A precommit for `<nil>` means "I didn’t see a PoLC for this round, but I did get +2/3 prevotes and waited a bit".
@@ -126,17 +126,18 @@ The Precommit step ends:
 ## Proofs
 
 ### Proof of Safety
-Assume that at most -1/3 of the voting power of validators is byzantine.  If a good validator commits block `B` at round `R`, it's because it saw +2/3 of precommits at round `R`. This implies that +1/3 of honest nodes are still locked at round `R' > R`.  These locked validators will remain locked until they see a POLC at `R' > R`, but this won't happen because +1/3 are locked and honest, so at most -2/3 are available to vote for anything other than `B`.
+Assume that at most -1/3 of the voting power of validators is byzantine.  If n validator commits block `B` at round `R`, it's because it saw +2/3 of precommits at round `R`. This implies that +1/3 of honest nodes are still locked at round `R' > R`.  These locked validators will remain locked until they see a PoLC at `R' > R`, but this won't happen because +1/3 are locked and honest, so at most -2/3 are available to vote for anything other than `B`.
 
 ### Proof of Liveness
-If +1/3 good nodes are locked on two different blocks from different rounds, a proposers' `POLC-Round` will eventually cause nodes locked from the earlier round to unlock.  Eventually, the designated proposer will be one that is aware of a POLC at the later round.  Also, `timeoutProposalR` increments with round `R`, while the size of a proposal are capped, so eventually the network is able to "fully gossip" the whole proposal (e.g. the block & POLC).
+If +1/3 honest validators are locked on two different blocks from different rounds, a proposers' `PoLC-Round` will eventually cause nodes locked from the earlier round to unlock.  Eventually, the designated proposer will be one that is aware of a PoLC at the later round.  Also, `timeoutProposalR` increments with round `R`, while the size of a proposal are capped, so eventually the network is able to "fully gossip" the whole proposal (e.g. the block & PoLC).
 
 ### Proof of Fork Accountability
-Define the _justification-vote-set_ `JSet` of a [commit](Validators#Committing-a-Block) signed by a set of validators `VSet` to be all the prevotes and precommits from each validator in `VSet` from round `0` to the round of the commit (along with some votes from other validators not in `VSet`) such that each vote by a validator in `VSet` can be justified by votes in `JSet`.  For example, if `commit` includes a precommit signed by validator `VAL1`, and `VAL1` had precommitted block `B1` at `R1` and precommitted `B2` at `R2` where `R1 < R2`, then `VAL1`'s lock change at `R2` must be justified by a +2/3 set of prevotes for `B2` at `R2`.
+Define the JSet (justification-vote-set) at height `H` of a validator `V1` to be all the votes signed by the validator at `H` along with justification PoLC prevotes for each lock change.  For example, if `V1` signed the following precommits: `Precommit(B1 @ round 0)`, `Precommit(<nil> @ round 1)`, `Precommit(B2 @ round 4)` (note that no precommits were signed for rounds 2 and 3, and that's ok), `Precommit(B1 @ round 0)` must be justified by a PoLC at round 0, and `Precommit(B2 @ round 4)` must be justified by a PoLC at round 4; but the precommit for `<nil>` at round 1 is not a lock-change by definition so the JSet for `V1` need not include any prevotes at round 1, 2, or 3 (unless `V1` happened to have prevoted for those rounds).
 
-We say that a justification-vote-set or `JSet` _justifies a set of validators_ if all of their votes at a given height are justified by votes in the `JSet` and none of these validators had signed two conflicting votes of the same kind at the same height, vote, and step.
+Further, define the JSet at height `H` of a set of validators `VSet` to be the union of the JSets for each validator in `VSet`.  For a given commit by honest validators at round `R` for block `B` we can construct a JSet to justify the commit for `B` at `R`.
+We say that a JSet _justifies_ a commit at `(H,R)` if all the committers (validators in the commit-set) are each justified in the JSet with no duplicitous vote signatures (by the committers).
 
-- **Lemma**: When a fork is detected by the existence of two conflicting [commits](Validators#Committing-a-Block), the union of the justification-vote-sets for both commits includes double-signing by at least +1/3 of the validator set. **Proof**: TODO
+- **Lemma**: When a fork is detected by the existence of two conflicting [commits](Validators#Committing-a-Block), the union of the JSets for both commits includes double-signing by at least +1/3 of the validator set. **Proof**: TODO
 
 As a corollary, when there is a fork, an external process can determine the blame by requiring each validator to justify all of its round votes.  The external process is not defined by the Tendermint spec, but must involve the gathering of information in a censorship-resistant medium accessible to all validators, nodes, and thin-clients.  For example, a real-world cryptocurrency blockchain might coordinate on a predetermined public forum to decide on a fork.  Private blockchains administrated jointly by multiple organizations may legally require validators to publish justifications upon blockchain fork events.
 
