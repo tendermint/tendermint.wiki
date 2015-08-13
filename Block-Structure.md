@@ -84,4 +84,4 @@ For example, a `SendTx` with two inputs, one output, and a fee of 10 might have 
 ### Common Data Structures
 
 #### PartSet
-##### PartSetHeader
+##### PartSet Header
