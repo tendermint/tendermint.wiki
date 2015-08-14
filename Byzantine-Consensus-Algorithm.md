@@ -1,3 +1,5 @@
+_The draft 0.6 whitepaper is outdated. The new algorithm is detailed below.  See [revisions](#revisions)_
+
 ## Terms
 - The network is composed of optionally connected _nodes_.  Nodes directly connected to a particular node are called _peers_.
 - The consensus process in deciding the next block (at some _height_ `H`) is composed of one or many _rounds_.
@@ -152,3 +154,9 @@ If a global active adversary were also involved, it can partition the network in
 For both types of attacks, a subset of the validators through external means should coordinate to sign a reorg-proposal that chooses a fork and the initial subset of validators with their aggregate `JSet`.  Clients should verify the signatures on the reorg-proposal, validate the `JSet`, and make a judgement or prompt the end-user for a decision.  For example, a phone wallet app may prompt the user with a security warning, while a refrigerator may accept any reorg-proposal signed by +1/2 of the original validators.  If we further require that validators who sign such a reorg-proposal forego its collateral on all other forks, thin-clients can be assured by up to 1/6 of the bonded collateral (1/6 == 2/3 - 1/2).  Notice that no byzantine fault tolerant algorithm can come to consensus when +1/3 of validators are dishonest, yet a fork assumes that +1/3 of validators have been dishonest by double-signing or lock-changing without justification.  So, signing the reorg-proposal is a coordination problem that cannot be solved internally by any protocol -- not even Tendermint.  It must be provided externally.
 
 Assuming that the external coordination medium and protocol is robust, it follows that forks are less of a concern than [censorship attacks](#censorship-attacks).
+
+### Revisions
+
+#### 0.6 -> 0.7 (current)
+1. Reduced the minimum number of signature steps from 3 to 2 by removing the "commit" vote.
+2. Protocol is asynchronous: instead of each round taking a predetermined duration of time, each step of a round progresses after +2/3 of the step's votes are found and a timeout is reached, or immediately after +2/3 of matching votes (e.g. a PoLC for prevotes, or a commit for precommits).
