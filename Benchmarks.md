@@ -2,11 +2,13 @@
 
 This depends on what kind of data structure holds the account data, what the persistence strategy is, how many accounts there are, and how many transactions there are in a block, and other factors.
 
-Keeping 1M accounts *in memory* with the existing IAVLTree (which is a self-balancing) with no Merkle hashing yields about 42000 transactions per second.
+Keeping 1M accounts *in memory* with the existing IAVLTree implementation (self-balancing key-value tree) with no Merkle hashing yields about 42000 get/set ops per second.
 
 ```bash
 $ go test -bench=. merkle/*.go
   100000	     23564 ns/op
 ```
 
-Merkle hashing would be performed in batch between blocks, in this case.  Storage could run in the background.
+If you're sending funds from one account to another, you'll need 4 ops, so maybe that's 10500 txs/s.  This does not take into account the overhead needed to process signatures or run EVM bytecode.  Merkle hashing would be performed in batch between blocks, in this case.  Storage could run in the background.
+
+We still need to benchmark the mempool.  The mempool is "safe" but it's slow.  We'll look into overlaying a faster mempool network later when we know that it's the bottleneck.
