@@ -9,5 +9,6 @@
 - [[Eris Permissions]]
 - [[Wire Protocol]]
 - [[P2P|P2P]]
+- [[Benchmarks]]
 - [[Sample Applications]]
 - [[Future Work]]
