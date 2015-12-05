@@ -11,4 +11,4 @@
 - [[P2P|P2P]]
 - [[Benchmarks]]
 - [[Sample Applications]]
-- [[Future Work]]
+- [[Roadmap for V2]]
