@@ -4,11 +4,13 @@
 - [[Blockchain State]]
 - [[Validators]]
 - [[Byzantine Consensus Algorithm]]
-- [[Merkle Trees]]
 - [[Light Client Protocol]]
-- [[Eris Permissions]]
-- [[Wire Protocol]]
 - [[P2P|P2P]]
-- [[Benchmarks]]
-- [[Sample Applications]]
 - [[Roadmap for V2]]
+
+## Deprecated
+
+These links refer to the old Tendermint codebase.
+
+- [[Eris Permissions]]  Eris:db will be a standalone TMSP application 
+- [[Merkle Trees]] Go-Merkle is now a separate library
