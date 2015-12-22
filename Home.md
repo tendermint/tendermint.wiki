@@ -1,11 +1,8 @@
 - [[Introduction]]
-- [[Overview of Codebase]]
 - [[Block Structure]]
-- [[Blockchain State]]
 - [[Validators]]
 - [[Byzantine Consensus Algorithm]]
 - [[Light Client Protocol]]
-- [[P2P|P2P]]
 - [[Roadmap for V2]]
 
 ## Deprecated
