@@ -5,7 +5,15 @@
 - [[Light Client Protocol]]
 - [[Roadmap for V2]]
 
-## Deprecated
+### Links to Sub-projects
+
+* [TMSP](github.com/tendermint/tmsp)
+* [Mintnet](github.com/tendermint/mintnet)
+* [Go-Wire](github.com/tendermint/go-wire)
+* [Go-P2P](github.com/tendermint/go-p2p)
+* [Go-Merkle](github.com/tendermint/go-merkle)
+
+### Deprecated
 
 These links refer to the old Tendermint codebase.
 
