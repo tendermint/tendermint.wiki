@@ -139,9 +139,10 @@ Define the JSet (justification-vote-set) at height `H` of a validator `V1` to be
 Further, define the JSet at height `H` of a set of validators `VSet` to be the union of the JSets for each validator in `VSet`.  For a given commit by honest validators at round `R` for block `B` we can construct a JSet to justify the commit for `B` at `R`.
 We say that a JSet _justifies_ a commit at `(H,R)` if all the committers (validators in the commit-set) are each justified in the JSet with no duplicitous vote signatures (by the committers).
 
-- **Lemma**: When a fork is detected by the existence of two conflicting [commits](Validators#Committing-a-Block), the union of the JSets for both commits includes double-signing by at least +1/3 of the validator set. **Proof**: TODO
+- **Lemma**: When a fork is detected by the existence of two conflicting [commits](Validators#Committing-a-Block), the union of the JSets for both commits includes double-signing by at least +1/3 of the validator set. **Proof**: The commit cannot be at the same round, because that would immediately imply double-signing by +1/3.  Take the earlier (by round) of the two commits and its JSet.  If there is no double-signing by at least +1/3 of the validator set in this JSet, then no honest validator could have precommitted any different block after this commit.  Yet, +2/3 did.  Reductio ad absurdum.
 
-As a corollary, when there is a fork, an external process can determine the blame by requiring each validator to justify all of its round votes.  The external process is not defined by the Tendermint spec, but must involve the gathering of information in a censorship-resistant medium accessible to all validators, nodes, and thin-clients.  For example, a real-world cryptocurrency blockchain might coordinate on a predetermined public forum to decide on a fork.  Private blockchains administrated jointly by multiple organizations may legally require validators to publish justifications upon blockchain fork events.
+As a corollary, when there is a fork, an external process can determine the blame by requiring each validator to justify all of its round votes.  
+
 
 ### Censorship Attacks
 
