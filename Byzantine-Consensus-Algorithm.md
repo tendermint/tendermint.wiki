@@ -141,8 +141,15 @@ We say that a JSet _justifies_ a commit at `(H,R)` if all the committers (valida
 
 - **Lemma**: When a fork is detected by the existence of two conflicting [commits](Validators#Committing-a-Block), the union of the JSets for both commits includes double-signing by at least +1/3 of the validator set. **Proof**: The commit cannot be at the same round, because that would immediately imply double-signing by +1/3.  Take the earlier (by round) of the two commits and its JSet.  If there is no double-signing by at least +1/3 of the validator set in this JSet, then no honest validator could have precommitted any different block after this commit.  Yet, +2/3 did.  Reductio ad absurdum.
 
-As a corollary, when there is a fork, an external process can determine the blame by requiring each validator to justify all of its round votes.  
+As a corollary, when there is a fork, an external process can determine the blame by requiring each validator to justify all of its round votes.  Either we will find +1/3 who cannot justify at least one of their votes, and/or, we will find +1/3 who had double-signed.
 
+### Alternative algorithm
+
+Alternatively, we can take the JSet of a commit to be the "full commit".  That is, if light clients and validators do not consider a block to be committed unless the JSet of the commit is also known, then we get the desirable property that if there ever is a fork (e.g. there are two conflicting "full commits"), then +1/3 of the validators are immediately punishable for double-signing.
+
+There are many ways to ensure that the gossip network efficiently share the JSet of a commit.  One solution is to add a new message type that tells peers that this node has (or does not have) a +2/3 majority for B (or <nil>) at (H,R), and a bitarray of which votes contributed towards that majority.  Peers can react by responding with appropriate votes.
+
+We will implement such an algorithm for the next iteration of the Tendermint consensus protocol.
 
 ### Censorship Attacks
 
