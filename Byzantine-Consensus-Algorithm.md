@@ -139,7 +139,7 @@ Define the JSet (justification-vote-set) at height `H` of a validator `V1` to be
 Further, define the JSet at height `H` of a set of validators `VSet` to be the union of the JSets for each validator in `VSet`.  For a given commit by honest validators at round `R` for block `B` we can construct a JSet to justify the commit for `B` at `R`.
 We say that a JSet _justifies_ a commit at `(H,R)` if all the committers (validators in the commit-set) are each justified in the JSet with no duplicitous vote signatures (by the committers).
 
-- **Lemma**: When a fork is detected by the existence of two conflicting [commits](Validators#Committing-a-Block), the union of the JSets for both commits includes double-signing by at least +1/3 of the validator set. **Proof**: The commit cannot be at the same round, because that would immediately imply double-signing by +1/3.  Take the earlier (by round) of the two commits and its JSet.  If there is no double-signing by at least +1/3 of the validator set in this JSet, then no honest validator could have precommitted any different block after this commit.  Yet, +2/3 did.  Reductio ad absurdum.
+- **Lemma**: When a fork is detected by the existence of two conflicting [commits](Validators#Committing-a-Block), the union of the JSets for both commits (if they can be compiled) must include double-signing by at least +1/3 of the validator set. **Proof**: The commit cannot be at the same round, because that would immediately imply double-signing by +1/3.  Take the union of the JSets of both commits.  If there is no double-signing by at least +1/3 of the validator set in the union, then no honest validator could have precommitted any different block after the first commit.  Yet, +2/3 did.  Reductio ad absurdum.
 
 As a corollary, when there is a fork, an external process can determine the blame by requiring each validator to justify all of its round votes.  Either we will find +1/3 who cannot justify at least one of their votes, and/or, we will find +1/3 who had double-signed.
 
@@ -150,6 +150,8 @@ Alternatively, we can take the JSet of a commit to be the "full commit".  That i
 There are many ways to ensure that the gossip network efficiently share the JSet of a commit.  One solution is to add a new message type that tells peers that this node has (or does not have) a +2/3 majority for B (or <nil>) at (H,R), and a bitarray of which votes contributed towards that majority.  Peers can react by responding with appropriate votes.
 
 We will implement such an algorithm for the next iteration of the Tendermint consensus protocol.
+
+Other potential improvements include adding more data in votes such as the last known PoLC round that caused a lock change, and the last voted round/step (or, we may require that validators not skip any votes).  This may make JSet verification/gossip logic easier to implement.
 
 ### Censorship Attacks
 
