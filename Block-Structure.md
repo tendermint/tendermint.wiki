@@ -2,7 +2,7 @@
 A `Block` is composed of:
 - [`Header`](#header): basic information about the chain and last state
 - [`Data`](#data): transactions and other data
-- [`LastValidation`](#validation): validation signatures for the previous block
+- [`LastCommit`](#commit): +2/3 precommit signatures for the previous block
 
 ### Header
 The block `Header` is composed of:
@@ -17,8 +17,8 @@ The block `Header` is composed of:
 The block `Data` is composed of:
 - `Txs ([]Tx)`: a list of [`transactions`](#transaction)
 
-### Validation
-The block `Validation` is composed of:
+### Commit
+The block `Commit` is composed of:
 - `Precommits ([]Vote)`: a list of [`precommit votes`](#vote)
 
 ### Vote
