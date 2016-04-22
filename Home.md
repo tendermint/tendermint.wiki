@@ -1,7 +1,7 @@
 - [[Introduction]]
-- [[Block Structure]]
 - [[Validators]]
 - [[Byzantine Consensus Algorithm]]
+- [[Block Structure]]
 - [[Light Client Protocol]]
 - [[Roadmap for V2]]
 
