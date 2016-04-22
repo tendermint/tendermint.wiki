@@ -12,7 +12,7 @@ As we'll see in the next section, not all validators have the same _voting power
 There are two ways to become validator.
 
 1. They can be pre-established in the [genesis state](Genesis-State)
-2. The TMSP application responds to the EndBlock message with changes to the existing validator set.
+2. The [TMSP app responds to the EndBlock message](https://github.com/tendermint/tmsp) with changes to the existing validator set.
 
 ## Committing a Block
 
