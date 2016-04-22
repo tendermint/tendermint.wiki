@@ -2,7 +2,7 @@ TendermintCore is a blockchain consensus engine.  TendermintCore speaks to block
 
 The messaging protocol between TendermintCore and the application is called TMSP.  For more information on TMSP, check out this [introductory blog post](http://tendermint.com/posts/tendermint-socket-protocol/).
 
-The main benefit of using TendermintCore (as opposed to using PoW systems or other BFT consensus systems), is the benefits guaranteed by the [Tendermint consensus protocol](Byzantine-Consensus-Algorithm).  The novel consensus algorithm combined with the architecture of TendermintCore provides great benefits in speed, security, and scalability.
+The main benefit of using TendermintCore (as opposed to using PoW systems or other BFT consensus systems), is the benefits guaranteed by the [Tendermint consensus algorithm](Byzantine-Consensus-Algorithm).  The novel consensus algorithm combined with the architecture of TendermintCore provides great benefits in speed, security, and scalability.
 
 * __speed__: Tendermint blocks can commit to finality in the order of 1 second.  Also, TendermintCore can handle transaction volume at the rate of 10,000 transactions per second for 250byte transactions.  The bottleneck is in the application.
 * __security__: Tendermint consensus is not just fault tolerant, it's optimally Byzantine fault-tolerant, with accountability.  When the blockchain forks, there is a way to determine liability.
