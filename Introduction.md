@@ -1,8 +1,6 @@
-Tendermint removes all of the complexity of blockchain application development, allowing application developers to focus on business logic.
+TendermintCore is a blockchain consensus engine.  TendermintCore speaks to blockchain applications via a messaging protocol, which makes it easy to integrate with existing blockchain stacks like Bitcoind or Go-Ethereum, and also makes it easier to create new blockchain applications (e.g. compiled smart contracts) in any programming language.
 
-We provide a modular architecture for blockchain development, so that new blockchains can be built in any language.  Write your business logic to handle application state as a standalone process, make it speak TMSP to process new transactions, and when connected to Tendermint Core (this project), you have a full blockchain node.
-
-For more information on TMSP and how it works, check out this [introductory blog post](http://tendermint.com/posts/tendermint-socket-protocol/).
+The messaging protocol between TendermintCore and the application is called TMSP.  For more information on TMSP, check out this [introductory blog post](http://tendermint.com/posts/tendermint-socket-protocol/).
 
 You don't need to fork Bitcoind or write your smart contract in Solidity to have a fully functional and secure blockchain application.  Just write a standalone program and use database services like [MerkleEyes](http://github.com/tendermint/merkleeyes).  And check out the more advanced examples like [BaseCoin](https://github.com/tendermint/basecoin/blob/master/app/app.go), [ErisDB](https://github.com/eris-ltd/eris-db/tree/tmsp), and even [Ethereum](https://github.com/eris-ltd/geth-tmsp)
 
