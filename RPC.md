@@ -11,13 +11,32 @@ Set the `rpc_laddr` config parameter in the $TMROOT/config.toml file or the `--r
 
 Example request:
 ```bash
-TXBYTES=<HEXBYTES>
+TXBYTES="<HEXBYTES>"
 curl "http://localhost:46657/broadcast_tx_sync?tx=%22$TXBYTES%22" | jq
+```
+
+Response:
+```json
+{"jsonrpc":"2.0","id":"","result":[96,{"code":0,"data":"","log":""}],"error":""}
 ```
 
 ### JSONRPC/HTTP
 
+JSONRPC requests can be POST'd to the root RPC endpoint via HTTP (e.g. `http://localhost:46657/`).
+
+Example request:
+```json
+{
+  "method": "broadcast_tx_sync",
+  "jsonrpc": "2.0",
+  "params": [ "<HEXBYTES>" ],
+  "id": "dontcare"
+}
+```
+
 ### JSONRPC/websockets
+
+JSONRPC requests can be made via websocket.  The websocket endpoint is at `/websocket`, e.g. `http://localhost:46657/websocket`.  Asynchronous RPC functions like event `subscribe` and `unsubscribe` are only available via websockets.
 
 ### Endpoints
 
