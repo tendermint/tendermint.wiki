@@ -2,6 +2,8 @@
 - [[Validators]]
 - [[Byzantine Consensus Algorithm]]
 - [[Block Structure]]
+- [[Genesis]]
+- [[RPC]]
 - [[Light Client Protocol]]
 - [[Roadmap for V2]]
 
