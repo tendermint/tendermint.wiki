@@ -1,7 +1,20 @@
-The genesis.json file in `$TMROOT` defines the initial TendermintCore state upon genesis of the blockchain. [https://github.com/tendermint/tendermint/blob/master/types/genesis.go](see definition).
+The genesis.json file in `$TMROOT` defines the initial TendermintCore state upon genesis of the blockchain ([see definition](https://github.com/tendermint/tendermint/blob/master/types/genesis.go)).
 
 NOTE: This does not (yet) specify the application state (e.g. initial distribution of tokens). Currently we leave it up to the application to load the initial application genesis state.  In the future, we may include genesis SetOption messages that get passed from TendermintCore to the app upon genesis.
 
+### Fields
+
+* `genesis_time`: Official time of blockchain start.
+* `chain_id`: ID of the blockchain.  This must be unique for every blockchain.  If your testnet blockchains do not have unique chain IDs, you will have a bad time.
+* `validators`:
+  * `pub_key`: The first element specifies the pub_key type. 1 == Ed25519.  The second element are the pubkey bytes.
+  * `amount`: The validator's voting power.
+  * `name`: Name of the validator (optional).
+* `app_hash`: The expected application hash (as returned by the `Commit` TMSP message) upon genesis.  If the app's hash does not match, a warning message is printed.
+
+### Sample genesis.json
+
+This example is from the Basecoin mintnet example ([link to file](https://github.com/tendermint/mintnet/blob/master/examples/basecoin/mach1/core/genesis.json)).
 ```json
 {
   "genesis_time": "2016-02-05T06:02:31.526Z",
@@ -43,3 +56,4 @@ NOTE: This does not (yet) specify the application state (e.g. initial distributi
   "app_hash": "15005165891224E721CB664D15CB972240F5703F"
 }
 ```
+
