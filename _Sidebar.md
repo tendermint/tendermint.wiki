@@ -1,3 +1,5 @@
+### Tendermint Core
+
 - [[Introduction]]
 - [[Validators]]
 - [[Byzantine Consensus Algorithm]]
