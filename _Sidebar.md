@@ -4,8 +4,9 @@
 - [[Validators]]
 - [[Byzantine Consensus Algorithm]]
 - [[Block Structure]]
-- [[Genesis]]
 - [[RPC]]
+- [[Genesis]]
+- [[Configuration]]
 - [[Light Client Protocol]]
 - [[Roadmap for V2]]
 
