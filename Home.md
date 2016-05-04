@@ -1,3 +1,5 @@
+### Tendermint Core
+
 - [[Introduction]]
 - [[Validators]]
 - [[Byzantine Consensus Algorithm]]
@@ -7,7 +9,7 @@
 - [[Light Client Protocol]]
 - [[Roadmap for V2]]
 
-### Links to Sub-projects
+### Sub-projects
 
 * [TMSP](http://github.com/tendermint/tmsp)
 * [Mintnet](http://github.com/tendermint/mintnet)
