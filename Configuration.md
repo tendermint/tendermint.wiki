@@ -26,4 +26,4 @@ The main config parameters are defined [here](https://github.com/tendermint/tend
 * `timeout_*`: Various consensus timeout parameters **TODO**
 * `mempool_*`: Various mempool parameters **TODO**
 
-**TODO** Document command-line flag parameters
+**TODO** Document command-line flag parameters from [here](https://github.com/tendermint/tendermint/blob/master/cmd/tendermint/flags.go)
