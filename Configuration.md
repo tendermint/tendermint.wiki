@@ -2,6 +2,8 @@ TendermintCore can be configured via a TOML file in `$TMROOT/config.toml`.  Some
 
 ### Config parameters
 
+The main config parameters are defined [here](https://github.com/tendermint/tendermint/blob/master/config/tendermint/config.go).
+
 * `genesis_file`: The location of the genesis file.  _Default_: `"$TMROOT/genesis.json"`
 * `proxy_app`: The TMSP app endpoint.  _Default_: `"tcp://127.0.0.1:46658"`
 * `moniker`: Name of this node.  _Default_: `"anonymous"`
