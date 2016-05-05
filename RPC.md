@@ -1,5 +1,5 @@
 Tendermint supports the following RPC protocols:
-* Rest over HTTP
+* URI over HTTP
 * JSONRPC over HTTP
 * JSONRPC over websockets
 
@@ -7,7 +7,7 @@ Tendermint supports the following RPC protocols:
 
 Set the `rpc_laddr` config parameter in the $TMROOT/config.toml file or the `--rpc-laddr` command-line flag to the desired listener:port setting.  Default: `0.0.0.0:46657`.
 
-### Rest/HTTP
+### URI/HTTP
 
 Example request:
 ```bash
@@ -40,7 +40,7 @@ JSONRPC requests can be made via websocket.  The websocket endpoint is at `/webs
 
 ### Endpoints
 
-An HTTP Get request to the root RPC endpoint (e.g. `http://localhost:46657`) shows a list of available endpoints.
+An HTTP Get request to the root RPC endpoint (e.g. `http://localhost:46657`) shows a list of available endpoints. 
 
 ```
 Available endpoints:
