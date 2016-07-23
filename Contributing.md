@@ -7,7 +7,6 @@ Please make sure to use `gofmt` before every commit - the easiest way to do this
 # Dependencies
 
 All user-facing repos (core, tools, apps, ie. repos with executables) should use [glide](https://github.com/masterminds/glide) to vendor dependencies.
-Libraries need not use glide, though they should.
 
 # Testing
 
