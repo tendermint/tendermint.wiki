@@ -6,12 +6,14 @@ Please make sure to use `gofmt` before every commit - the easiest way to do this
 
 # Dependencies
 
-All user-facing repos (core, tools, apps, ie. repos with executables) should use [glide](https://github.com/masterminds/glide) to vendor dependencies.
+We use [glide](https://github.com/masterminds/glide) to manage dependencies.
+That said, the master branch of every Tendermint repository should just build with `go get`, which means they should be kept up-to-date with their dependencies so we can get away with telling people they can just `go get` our software.
+Since some dependencies are not under our control, a third party may break our build, in which case we can fall back on `glide install`. Anything with an executable, such as apps, tools, and the core, should use glide.
 
 # Testing
 
 All repos should be hooked up to circle. 
-If they have `.go` files in the root directory, they will be automatically tested by circle using `go test -v -race ./...`. If not, they will need a `circle.yml`. Ideally, every repo has a `Makefile` and defines `make test`.
+If they have `.go` files in the root directory, they will be automatically tested by circle using `go test -v -race ./...`. If not, they will need a `circle.yml`. Ideally, every repo has a `Makefile` that defines `make test` and includes its continuous integration status using a badge in the README.md.
 
 # Branching Model
 
@@ -22,9 +24,14 @@ Libraries need not follow the model strictly, but would be wise to.
 
 # Release
 
-Before merging to master on core repos, integration tests should be run by pushing to a `staging` branch. 
+Before merging to master on github.com/tendermint/tendermint or on github.com/tendermint/tmsp, integration tests should be run by pushing to a `staging` branch. 
 If the tests pass, the new release may be pushed out and merged to master. 
 On pushing to master, the integration tests should be run again.
+
+The integration tests include:
+  - test all github.com/tendermint dependencies
+  - test counter/dummy from bash through rpc (socket and grpc)
+  - mintnet/netmon deploy
 
 ------
 
