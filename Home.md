@@ -10,6 +10,7 @@
 - [[Light Client Protocol]]
 - [[Roadmap for V2]]
 - [[Contributing]]
+- [[Application Developers]]
 
 ### Sub-projects
 
