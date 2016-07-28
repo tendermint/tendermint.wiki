@@ -27,6 +27,8 @@ The TMSP design has a few distinct components:
 
 The message protocol consists of pairs of requests and responses. Some messages have no fields, while others may include byte-arrays, strings, or integers. See the `message Request` and `message Response` definitions in [the protobuf definition file](https://github.com/tendermint/tmsp/blob/master/types/types.proto), and the [protobuf documentation](https://developers.google.com/protocol-buffers/docs/overview) for more details.
 
+For each request, a server should respond with the corresponding response, where order of requests is preserved in the order of responses.
+
 # Server
 
 To use TMSP in your programming language of choice, there must be a TMSP server in that language.
