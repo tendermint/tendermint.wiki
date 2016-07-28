@@ -25,7 +25,7 @@ The TMSP design has a few distinct components:
 
 <img src="https://github.com/ebuchman/thesis/raw/master/figures/diagrams/tmsp.png" width="600">
 
-The mempool and consensus logic act as clients, and each maintains an open TMSP connection with the application. Shown are the request and response types sent on each connection.
+The mempool and consensus logic act as clients, and each maintains an open TMSP connection with the application, which hosts a TMSP server. Shown are the request and response types sent on each connection.
 
 # Message Protocol
 
