@@ -95,3 +95,5 @@ The consensus connection is used only when a new block is committed, to communic
 That is, when a block is committed in the consensus, we send a list of AppendTx requests (one for each transaction) sandwiched by BeginBlock and EndBlock requests, and followed by a Commit.
 
 Note that Tendermint sends the AppendTx requests asynchronously. After sending the Commit request, it will block waiting for all responses. The mempool may run concurrently with block processing, but is locked for the Commit request so that its state can be reset.
+
+The BeginBlock and EndBlock requests can be used to run some code at the beginning and end of every block. In addition, the EndBlock response may contain a list of validators, which can be used to update the validator set. To add a new validator or update an existing one, simply include them in the list returned in the EndBlock response. To remove one, include it in the list with a `power` equal to `0`.
