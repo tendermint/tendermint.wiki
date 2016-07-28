@@ -23,6 +23,10 @@ The TMSP design has a few distinct components:
     - mempool connection only uses CheckTx
     - consensus connection sends the following sequence of requests with every new block committed: { BeginBlock, [AppendTx, ...], EndBlock, Commit }
 
+<img src="https://github.com/ebuchman/thesis/raw/master/figures/diagrams/tmsp.png" width="600">
+
+The mempool and consensus logic act as clients, and each maintains an open TMSP connection with the application. Shown are the request and response types sent on each connection.
+
 # Message Protocol
 
 The message protocol consists of pairs of requests and responses. Some messages have no fields, while others may include byte-arrays, strings, or integers. See the `message Request` and `message Response` definitions in [the protobuf definition file](https://github.com/tendermint/tmsp/blob/master/types/types.proto), and the [protobuf documentation](https://developers.google.com/protocol-buffers/docs/overview) for more details.
@@ -39,7 +43,7 @@ Tendermint supports two forms of server:
 
 Both can be tested using the `tmsp-cli` by setting the `--tmsp` flag appropriately (ie. to `socket` or `grpc`).
 
-See examples, in various stages of maintenance, in [go]https://github.com/tendermint/tmsp/tree/master/server), [javascript](https://github.com/tendermint/js-tmsp), [python](https://github.com/tendermint/tmsp/tree/master/example/python3/tmsp), [c++](https://github.com/mdyring/cpp-tmsp), and [java](https://github.com/jTMSP/jTMSP).
+See examples, in various stages of maintenance, in [go](https://github.com/tendermint/tmsp/tree/master/server), [javascript](https://github.com/tendermint/js-tmsp), [python](https://github.com/tendermint/tmsp/tree/master/example/python3/tmsp), [c++](https://github.com/mdyring/cpp-tmsp), and [java](https://github.com/jTMSP/jTMSP).
 
 ## GRPC
 
