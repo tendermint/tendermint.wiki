@@ -10,11 +10,14 @@ The TMSP design has a few distinct components:
 
 - message protocol
     - pairs of request and response messages
+    - consensus makes requests, application responds
     - defined using protobuf
 - server/client
     - two implementations:
         - async raw bytes
         - grpc
+    - consensus engine runs the client
+    - application runs the server
 - blockchain protocol
     - tmsp is connection oriented
     - currently, Tendermint Core maintains two connections: 
