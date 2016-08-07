@@ -31,7 +31,13 @@ Release Checklist:
 - create `release-x.x.x` branch, bump version; 
 - push release branch, integration tests run (see `test_integrations` in Makefile).
 - make PR to master; link changelog
-- when tests pass, MERGE to master; integration tests should run again
+- when tests pass, MERGE to master
 - tag the release and push to github
 - merge master back into develop
 - remove release branch
+
+# Docker
+
+We have lose dependencies on docker. The mintnet tool uses the `tendermint/tmbase` docker image, which is really just a fluffy Go image. The mintnet tooling runs an `init.sh` script in the container which clones the repo from github and installs it at run time, rather than building it into the image, for faster dev cycles.
+
+We should also push a stable `tendermint/tendermint` that is built on a successful merge to master.
