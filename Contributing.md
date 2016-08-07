@@ -20,6 +20,8 @@ If they have `.go` files in the root directory, they will be automatically teste
 User-facing repos should adhere to the branching model: http://nvie.com/posts/a-successful-git-branching-model/.
 That is, these repos should be well versioned, and any merge to master requires a version bump and tagged release.
 
+Run `bash scripts/glide/status.sh $GOPATH/src/github.com/tendermint/tendermint/glide.lock` to get a list of vendored dependencies that may not be up-to-date. 
+
 Libraries need not follow the model strictly, but would be wise to,
 especially `go-p2p` and `go-rpc`, as their versions are referenced in tendermint core.
 
@@ -32,9 +34,11 @@ Release Checklist:
 - push release branch, integration tests run (see `test_integrations` in Makefile).
 - make PR to master; link changelog
 - when tests pass, MERGE to master
-- tag the release and push to github
+- tag the release and push to github or open the tag/release directly on github
 - merge master back into develop
 - remove release branch
+
+TODO: sign releases
 
 # Docker
 
