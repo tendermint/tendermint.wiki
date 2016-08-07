@@ -15,89 +15,23 @@ Since some dependencies are not under our control, a third party may break our b
 All repos should be hooked up to circle. 
 If they have `.go` files in the root directory, they will be automatically tested by circle using `go test -v -race ./...`. If not, they will need a `circle.yml`. Ideally, every repo has a `Makefile` that defines `make test` and includes its continuous integration status using a badge in the README.md.
 
-# Branching Model
+# Branching Model and Release
 
 User-facing repos should adhere to the branching model: http://nvie.com/posts/a-successful-git-branching-model/.
 That is, these repos should be well versioned, and any merge to master requires a version bump and tagged release.
 
-Libraries need not follow the model strictly, but would be wise to.
+Libraries need not follow the model strictly, but would be wise to,
+especially `go-p2p` and `go-rpc`, as their versions are referenced in tendermint core.
 
-# Release
+Release Checklist:
 
-Before merging to master on github.com/tendermint/tendermint or on github.com/tendermint/tmsp, integration tests should be run by pushing to a `staging` branch. 
-If the tests pass, the new release may be pushed out and merged to master. 
-On pushing to master, the integration tests should be run again.
-
-The integration tests include:
-  - test all github.com/tendermint dependencies
-  - test counter/dummy from bash through rpc (socket and grpc)
-  - mintnet/netmon deploy
-
-------
-
-core:
-
-- tendermint
-
-- tmsp
-
-libs:
-
-- go-events
-
-- go-config
-
-- go-p2p
-
-- go-logger
-
-- go-db
-
-- go-alert
-
-- go-rpc
-
-- go-crypto
-
-- go-event-meter
-
-- go-wire
-
-- go-common
-
-- go-merkle
-
-- go-process
-
-- go-clist
-
-- go-ed25519
-
-tools:
-
-- mintnet
-
-- network_testing
-
-- netmon
-
-apps:
-
-- merkleeyes
-
-- basecoin
-
-- governmint
-
-- geth-tmsp
-
-js:
-
-- js-tmsp
-
-- js-wire
-
-- js-merkleeyes
-
-- nomnomcoin 
-
+- development accumulates on `develop`
+- use `--no-ff` for all merges 
+- prepare changelog
+- create `release-x.x.x` branch, bump version; 
+- push release branch, integration tests run (see `test_integrations` in Makefile).
+- make PR to master; link changelog
+- when tests pass, MERGE to master; integration tests should run again
+- tag the release and push to github
+- merge master back into develop
+- remove release branch
