@@ -18,7 +18,10 @@ curl "http://localhost:46657/broadcast_tx_sync?tx=%22$TXBYTES%22" | jq
 Response:
 ```json
 {"jsonrpc":"2.0","id":"","result":[96,{"code":0,"data":"","log":""}],"error":""}
+
 ```
+The first entry in the result-array (96) is the method this response correlates with. 96 refers to "ResultTypeBroadcastTx", see [responses.go](https://github.com/tendermint/tendermint/blob/master/rpc/core/types/responses.go) for a complete overview. 
+
 
 ### JSONRPC/HTTP
 
