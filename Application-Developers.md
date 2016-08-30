@@ -1,6 +1,6 @@
 # Background
 
-This wiki expects you to have some background, namely to have read [the TMSP blog post](http://tendermint.com/blog/tendermint-socket-protocol/) and have [run your first TMSP application](http://tendermint.com/guide/run-your-first-tmsp-application/). Here we'll provide more details about writing TMSP applications and implementing TMSP servers to support new programming languages.
+For a lighter introduction, see [the TMSP blog post](http://tendermint.com/blog/tendermint-socket-protocol/) and the [guide to run your first TMSP application](http://tendermint.com/guide/run-your-first-tmsp-application/). Here we'll provide more details about writing TMSP applications and implementing TMSP servers to support new programming languages.
 
 # TMSP Design
 
