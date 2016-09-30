@@ -68,3 +68,7 @@ http://localhost:46657/unsafe_start_cpu_profiler?filename=_
 http://localhost:46657/unsafe_write_heap_profile?filename=_
 http://localhost:46657/unsubscribe?event=_
 ```
+
+### More Examples
+
+See the various bash tests using curl in `test/`, and examples using the `Go` API in `rpc/test/`. Tendermint uses the [go-rpc](https://github.com/tendermint/go-rpc) library, with docs at https://godoc.org/github.com./tendermint/go-rpc/client.
