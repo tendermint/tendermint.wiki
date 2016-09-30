@@ -10,6 +10,12 @@ Install `glide`:
 ```
 go get https://github.com/Masterminds/glide
 ```
+Now glide has has changed installations , you can commit direct glide installation with following commands
+
+ sudo add-apt-repository -y  ppa:masterminds/glide && sudo apt-get update
+ sudo apt-get install -y glide
+
+is also easiest way to install glide.
 
 Install tendermint. If you have not already run `go get github.com/tendermint/tendermint/cmd/tendermint`, 
 make a directory and clone:
