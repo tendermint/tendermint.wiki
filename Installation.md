@@ -10,7 +10,7 @@ Install `glide`:
 ```
 go get https://github.com/Masterminds/glide
 ```
-Now glide has has changed installations , you can commit direct glide installation with following commands
+Now glide has changed and updated installations , you can commit direct glide installation with following commands
 
 ```
  sudo add-apt-repository -y  ppa:masterminds/glide && sudo apt-get update
