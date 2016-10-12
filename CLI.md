@@ -23,7 +23,7 @@ Note by default it will try to connect to a tmsp app running on `0.0.0.0:46658`.
 Alternatively, specify an in-process tmsp app (eg. `tendermint node --proxy_app=dummy` to run the dummy app) or an different socket address (eg. `tendermint node --proxy_app=/var/run/tmsp.sock`).
 To use grpc instead of the raw tmsp socket protocol, set `--tmsp=grpc`. 
 
-[Fast-sync] mode is enabled by default. It can be disabled with `--fast_sync=false`, and will turn off automatically once the node is synced up.
+[Fast-sync](Fast-sync) mode is enabled by default. It can be disabled with `--fast_sync=false`, and will turn off automatically once the node is synced up.
 
 Specify seeds to connect to with a comma separated list, eg. `--seeds=seed1.mynodes.io:46656,seed2.mynodes.io:46656`
 
