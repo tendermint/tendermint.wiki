@@ -10,6 +10,7 @@
 - [[Light Client Protocol]]
 - [[Roadmap for V2]]
 - [[Installation]]
+- [[CLI]]
 - [[Contributing]]
 - [[Application Developers]]
 
