@@ -9,6 +9,7 @@
 - [[Configuration]]
 - [[Light Client Protocol]]
 - [[Roadmap for V2]]
+- [[Installation]]
 - [[Contributing]]
 - [[Application Developers]]
 
