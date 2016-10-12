@@ -20,7 +20,7 @@ For more elaborate initialization, see [mintnet](https://github.com/tendermint/m
 To run a tendermint node, use `tendermint node`.
 
 Note by default it will try to connect to a tmsp app running on `0.0.0.0:46658`. 
-Specify an in-process tmsp app (eg. `tendermint node --proxy_app=dummy` to run the dummy app) or an alternative address (eg. `tendermint node --proxy_app=/var/run/tmsp.sock`).
+Alternatively, specify an in-process tmsp app (eg. `tendermint node --proxy_app=dummy` to run the dummy app) or an different socket address (eg. `tendermint node --proxy_app=/var/run/tmsp.sock`).
 To use grpc instead of the raw tmsp socket protocol, set `--tmsp=grpc`. 
 
 [Fast-sync] mode is enabled by default. It can be disabled with `--fast_sync=false`, and will turn off automatically once the node is synced up.
