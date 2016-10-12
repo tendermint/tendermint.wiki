@@ -13,6 +13,7 @@
 - [[CLI]]
 - [[Contributing]]
 - [[Application Developers]]
+- [[Application Architecture]]
 
 ### Sub-projects
 
