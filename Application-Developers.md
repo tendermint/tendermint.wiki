@@ -119,9 +119,9 @@ The block header will be updated (TODO) to include some commitment to the result
 ### Commit
 
 Once all processing of the block is complete, Tendermint sends the Commit request and blocks waiting 
-for a response. While the mempool may run concurrently with block processing (the BeginBlock, AppendTxs, and EndBlock), it is locked for the Commit request so that its state can be safely reset during Commit. This means the app *MUST NOT* do any blocking communication with the mempool (ie. broadcast_tx) during Commit. Note also that all remaining transactions in the mempool are replayed on the mempool connection (CheckTx) following a commit.
+for a response. While the mempool may run concurrently with block processing (the BeginBlock, AppendTxs, and EndBlock), it is locked for the Commit request so that its state can be safely reset during Commit. This means the app *MUST NOT* do any blocking communication with the mempool (ie. broadcast_tx) during Commit, or there will be deadlock. Note also that all remaining transactions in the mempool are replayed on the mempool connection (CheckTx) following a commit.
 
-The Commit response includes a byte array, which is the deterministic state root of the application. It is included in the header of the next block.
+The Commit response includes a byte array, which is the deterministic state root of the application. It is included in the header of the next block. It is expected that the app will persist state to disk on Commit.
 
 ### BeginBlock
 
