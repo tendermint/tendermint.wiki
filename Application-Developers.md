@@ -87,7 +87,7 @@ Note that there are two distinct means for running transactions, corresponding t
 of the transaction in the network. The first stage is when a transaction is received by a validator from a client into the so-called mempool or transaction pool - this is where we use CheckTx. The second is when the transaction is successfully committed on more than 2/3 of validators - where we use AppendTx. In the former case, it may not be necessary to run all the state transitions associated with the transaction, as the transaction may not ultimately be committed until some much later time, when the result of its execution will be different.
 For instance, an Ethereum TMSP app would check signatures and amounts in CheckTx, but would not actually execute any contract code until the AppendTx, so as to avoid executing state transitions that have not been finalized.
 
-To formalize the distinction further, two explicit TMSP connections are made between Tendermint Core and the application: the mempool connection and the consensus connection. 
+To formalize the distinction further, two explicit TMSP connections are made between Tendermint Core and the application: the mempool connection and the consensus connection. We also make a third connection, the query connection, to query the local state of the app.
 
 ## Mempool Connection
 
@@ -95,14 +95,47 @@ The mempool connection is used *only* for CheckTx requests.
 Transactions are run using CheckTx in the same order they were received by the validator.
 If the CheckTx returns `OK`, the transaction is kept in memory and relayed to other peers in the same order it was received. Otherwise, it is discarded.
 
-CheckTx requests should run against a copy of the main application state which is reset after every block.
+CheckTx requests run concurrently with block processing;
+so they should run against a copy of the main application state which is reset after every block.
 This copy is necessary to track transitions made by a sequence of CheckTx requests before they are included in a block. When a block is committed, the application must ensure to reset the mempool state to the latest committed state. Tendermint Core will then filter through all transactions in the mempool, removing any that were included in the block, and re-running the rest using CheckTx against the reset mempool state. 
 
 ## Consensus Connection
 
-The consensus connection is used only when a new block is committed, to communicate all information from the block. It consists of the following set of messages: BeginBlock, [AppendTx, ...], EndBlock, Commit.
+The consensus connection is used only when a new block is committed, and communicates all information from the block. It allows the following set of messages: BeginBlock, [AppendTx, ...], EndBlock, Commit.
 That is, when a block is committed in the consensus, we send a list of AppendTx requests (one for each transaction) sandwiched by BeginBlock and EndBlock requests, and followed by a Commit.
 
-Note that Tendermint sends the AppendTx requests asynchronously. After sending the Commit request, it will block waiting for all responses. The mempool may run concurrently with block processing, but is locked for the Commit request so that its state can be reset.
+### AppendTx
 
-The BeginBlock and EndBlock requests can be used to run some code at the beginning and end of every block. In addition, the EndBlock response may contain a list of validators, which can be used to update the validator set. To add a new validator or update an existing one, simply include them in the list returned in the EndBlock response. To remove one, include it in the list with a `power` equal to `0`.
+AppendTx is the workhorse of the blockchain. Tendermint sends the AppendTx requests asynchronously but in order,
+and relies on the underlying socket protocol (ie. TCP) to ensure they are received by the app in order.
+
+AppendTx returns a tmsp.Result, which includes a Code, Data, and Log. The code may be non-zero (non-OK), meaning the corresponding transaction should have been rejected by the mempool,
+but may have been included in a block by a Byzantine proposer. 
+
+The block header will be updated to include some commitment to the results of AppendTx, be it a bitarray of non-OK transactions, or a merkle root of the data returned by the AppendTx requests, or both.
+
+### Commit
+
+Once all processing of the block is complete, Tendermint sends the Commit request and blocks waiting 
+for a response. While the mempool may run concurrently with block processing (the BeginBlock, AppendTxs, and EndBlock), it is locked for the Commit request so that its state can be safely reset during Commit. This means the app *MUST NOT* do any blocking communication with the mempool (ie. broadcast_tx) during Commit. Note also that all remaining transactions in the mempool are replayed on the mempool connection (CheckTx) following a commit.
+
+The Commit response includes a byte array, which is the deterministic state root of the application. It is included in the header of the next block.
+
+### BeginBlock
+
+The BeginBlock request can be used to run some code at the beginning of every block. It also allows Tendermint to send the current block hash and header to the application, before it sends any of the transactions.
+
+The app must track the hash and height of the latest block it processed in order to re-negotiate to the latest state with Tendermint in the event of a restart. See (Handshake)(#Handshake) (TODO).
+
+### EndBlock 
+ 
+The BeginBlock request can be used to run some code at the end of every block. Additionally, the response may contain a list of validators, which can be used to update the validator set. To add a new validator or update an existing one, simply include them in the list returned in the EndBlock response. To remove one, include it in the list with a `power` equal to `0`.
+
+## Query Connection
+
+This connection is used to query the application without engaging consensus. It's exposed over the tendermint core rpc, so clients can query the app without exposing a server on the app itself, but with they must serialize their queries as a single byte array. Additionally, certain "standardized" queries may be used to inform local decisions, for instance about which peers to connect to.
+
+Tendermint Core currently uses the Query connection to filter peers upon connecting, according to IP address or public key. For instance, returning non-OK TMSP response to either of the following queries will cause Tendermint to not connect to the corresponding peer:
+
+- `p2p/filter/addr/<addr>`, where `<addr>` is an IP address. 
+- `p2p/filter/pubkey/<pubkey>`, where `<pubkey>` is the hex-encoded ED25519 key of the node (not it's validator key)
