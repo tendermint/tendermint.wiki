@@ -114,7 +114,7 @@ and relies on the underlying socket protocol (ie. TCP) to ensure they are receiv
 AppendTx returns a tmsp.Result, which includes a Code, Data, and Log. The code may be non-zero (non-OK), meaning the corresponding transaction should have been rejected by the mempool,
 but may have been included in a block by a Byzantine proposer. 
 
-The block header will be updated to include some commitment to the results of AppendTx, be it a bitarray of non-OK transactions, or a merkle root of the data returned by the AppendTx requests, or both.
+The block header will be updated (TODO) to include some commitment to the results of AppendTx, be it a bitarray of non-OK transactions, or a merkle root of the data returned by the AppendTx requests, or both.
 
 ### Commit
 
