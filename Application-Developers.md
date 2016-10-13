@@ -127,17 +127,19 @@ The Commit response includes a byte array, which is the deterministic state root
 
 The BeginBlock request can be used to run some code at the beginning of every block. It also allows Tendermint to send the current block hash and header to the application, before it sends any of the transactions.
 
-The app must track the hash and height of the latest block it processed in order to re-negotiate to the latest state with Tendermint in the event of a restart. See (Handshake)(#Handshake) (TODO).
+The app must track the hash and height of the latest block it processed in order to re-negotiate to the latest state with Tendermint in the event of a restart. See [Handshake](#handshake) (TODO).
 
 ### EndBlock 
  
-The BeginBlock request can be used to run some code at the end of every block. Additionally, the response may contain a list of validators, which can be used to update the validator set. To add a new validator or update an existing one, simply include them in the list returned in the EndBlock response. To remove one, include it in the list with a `power` equal to `0`.
+The EndBlock request can be used to run some code at the end of every block. Additionally, the response may contain a list of validators, which can be used to update the validator set. To add a new validator or update an existing one, simply include them in the list returned in the EndBlock response. To remove one, include it in the list with a `power` equal to `0`. Tendermint core will take care of updating the validator set (TODO)
 
 ## Query Connection
 
-This connection is used to query the application without engaging consensus. It's exposed over the tendermint core rpc, so clients can query the app without exposing a server on the app itself, but with they must serialize their queries as a single byte array. Additionally, certain "standardized" queries may be used to inform local decisions, for instance about which peers to connect to.
+This connection is used to query the application without engaging consensus. It's exposed over the tendermint core rpc, so clients can query the app without exposing a server on the app itself, but they must serialize each query as a single byte array. Additionally, certain "standardized" queries may be used to inform local decisions, for instance about which peers to connect to.
 
 Tendermint Core currently uses the Query connection to filter peers upon connecting, according to IP address or public key. For instance, returning non-OK TMSP response to either of the following queries will cause Tendermint to not connect to the corresponding peer:
 
 - `p2p/filter/addr/<addr>`, where `<addr>` is an IP address. 
 - `p2p/filter/pubkey/<pubkey>`, where `<pubkey>` is the hex-encoded ED25519 key of the node (not it's validator key)
+
+Note: these query formats are subject to change!
