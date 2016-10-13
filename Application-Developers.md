@@ -21,9 +21,9 @@ The TMSP design has a few distinct components:
 - blockchain protocol
     - tmsp is connection oriented
     - currently, Tendermint Core maintains three connections: 
-        - (mempool connection)[#mempool]: for checking if transactions should be relayed before they are committed
-        - (consensus connection)[#consensus]: for executing transactions that have been committed
-        - (query connection)[#query]: for querying the application state
+        - [mempool connection](#mempool): for checking if transactions should be relayed before they are committed
+        - [consensus connection](#consensus): for executing transactions that have been committed
+        - [query connection](#query): for querying the application state
     - mempool connection only uses CheckTx
     - consensus connection sends the following sequence of requests with every new block committed: { BeginBlock, [AppendTx, ...], EndBlock, Commit }
     - query connection only uses Query and Info
