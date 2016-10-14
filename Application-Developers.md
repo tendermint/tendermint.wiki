@@ -20,13 +20,10 @@ The TMSP design has a few distinct components:
         - grpc
 - blockchain protocol
     - tmsp is connection oriented
-    - currently, Tendermint Core maintains three connections: 
-        - [mempool connection](#mempool-connection): for checking if transactions should be relayed before they are committed
-        - [consensus connection](#consensus-connection): for executing transactions that have been committed
-        - [query connection](#query-connection): for querying the application state
-    - mempool connection only uses CheckTx
-    - consensus connection sends the following sequence of requests with every new block committed: { BeginBlock, [AppendTx, ...], EndBlock, Commit }
-    - query connection only uses Query and Info
+    - Tendermint Core maintains three connections: 
+        - [mempool connection](#mempool-connection): for checking if transactions should be relayed before they are committed. only uses `CheckTx`
+        - [consensus connection](#consensus-connection): for executing transactions that have been committed. Message sequence is, for every block, `BeginBlock, [AppendTx, ...], EndBlock, Commit`
+        - [query connection](#query-connection): for querying the application state.  only uses Query and Info
 
 <img src="https://github.com/ebuchman/thesis/raw/master/figures/diagrams/tmsp.png" width="600">
 
@@ -41,7 +38,7 @@ For each request, a server should respond with the corresponding response, where
 # Server
 
 To use TMSP in your programming language of choice, there must be a TMSP server in that language.
-Tendermint supports two forms of server:
+Tendermint supports two kinds of implementation of the server:
 
 - Asynchronous, raw socket server
 - GRPC
@@ -60,8 +57,7 @@ For instance, for golang, the command is `protoc --go_out=plugins=grpc:. types.p
 
 ## Async Raw
 
-If GRPC is not available in your language, or you require higher performance,
-you may implement your own TMSP server.
+If GRPC is not available in your language, or you require higher performance, or otherwise enjoy programming, you may implement your own TMSP server.
 The first step is still to auto-generate the relevant data types and codec in your language using `protoc`.
 Messages coming over the socket are Protobuf3 encoded, but additionally length-prefixed to facilitate use as a streaming protocol. Protobuf3 doesn't have an official length-prefix standard, so we use our own. The first byte in the prefix represents the length of the Big Endian encoded length. The remaining bytes in the prefix are the Big Endian encoded length.
 
@@ -69,7 +65,7 @@ For example, if the Protobuf3 encoded TMSP message is 0xDEADBEEF (4 bytes), the 
 
 Note this prefixing does not apply for grpc.
 
-A TMSP server must also be able to support multiple connections, as Tendermint uses at least two connections.
+A TMSP server must also be able to support multiple connections, as Tendermint uses three connections.
 
 # Client
 
@@ -99,17 +95,17 @@ If the CheckTx returns `OK`, the transaction is kept in memory and relayed to ot
 
 CheckTx requests run concurrently with block processing;
 so they should run against a copy of the main application state which is reset after every block.
-This copy is necessary to track transitions made by a sequence of CheckTx requests before they are included in a block. When a block is committed, the application must ensure to reset the mempool state to the latest committed state. Tendermint Core will then filter through all transactions in the mempool, removing any that were included in the block, and re-running the rest using CheckTx against the reset mempool state. 
+This copy is necessary to track transitions made by a sequence of CheckTx requests before they are included in a block. When a block is committed, the application must ensure to reset the mempool state to the latest committed state. Tendermint Core will then filter through all transactions in the mempool, removing any that were included in the block, and re-run the rest using CheckTx against the post-Commit mempool state. 
 
 ## Consensus Connection
 
-The consensus connection is used only when a new block is committed, and communicates all information from the block. It allows the following set of messages: BeginBlock, [AppendTx, ...], EndBlock, Commit.
+The consensus connection is used only when a new block is committed, and communicates all information from the block in a series of requests:  `BeginBlock, [AppendTx, ...], EndBlock, Commit`.
 That is, when a block is committed in the consensus, we send a list of AppendTx requests (one for each transaction) sandwiched by BeginBlock and EndBlock requests, and followed by a Commit.
 
 ### AppendTx
 
 AppendTx is the workhorse of the blockchain. Tendermint sends the AppendTx requests asynchronously but in order,
-and relies on the underlying socket protocol (ie. TCP) to ensure they are received by the app in order.
+and relies on the underlying socket protocol (ie. TCP) to ensure they are received by the app in order. They have already been ordered in the global consensus by the Tendermint protocol.
 
 AppendTx returns a tmsp.Result, which includes a Code, Data, and Log. The code may be non-zero (non-OK), meaning the corresponding transaction should have been rejected by the mempool,
 but may have been included in a block by a Byzantine proposer. 
@@ -121,17 +117,19 @@ The block header will be updated (TODO) to include some commitment to the result
 Once all processing of the block is complete, Tendermint sends the Commit request and blocks waiting 
 for a response. While the mempool may run concurrently with block processing (the BeginBlock, AppendTxs, and EndBlock), it is locked for the Commit request so that its state can be safely reset during Commit. This means the app *MUST NOT* do any blocking communication with the mempool (ie. broadcast_tx) during Commit, or there will be deadlock. Note also that all remaining transactions in the mempool are replayed on the mempool connection (CheckTx) following a commit.
 
-The Commit response includes a byte array, which is the deterministic state root of the application. It is included in the header of the next block. It is expected that the app will persist state to disk on Commit.
+The Commit response includes a byte array, which is the deterministic state root of the application. It is included in the header of the next block. It can be used to provide easily verified Merkle-proofs of the state of the application. 
+
+It is expected that the app will persist state to disk on Commit. The option to have all transactions replayed from some previous block is the job of the [Handshake](#handshake).
 
 ### BeginBlock
 
 The BeginBlock request can be used to run some code at the beginning of every block. It also allows Tendermint to send the current block hash and header to the application, before it sends any of the transactions.
 
-The app must track the hash and height of the latest block it processed in order to re-negotiate to the latest state with Tendermint in the event of a restart. See [Handshake](#handshake) (TODO).
+The app should remember the latest height and header (ie. from which it has run a successful Commit) so that it can tell Tendermint where to pick up from when it restarts. See [Handshake](#handshake).
 
 ### EndBlock 
  
-The EndBlock request can be used to run some code at the end of every block. Additionally, the response may contain a list of validators, which can be used to update the validator set. To add a new validator or update an existing one, simply include them in the list returned in the EndBlock response. To remove one, include it in the list with a `power` equal to `0`. Tendermint core will take care of updating the validator set (TODO)
+The EndBlock request can be used to run some code at the end of every block. Additionally, the response may contain a list of validators, which can be used to update the validator set. To add a new validator or update an existing one, simply include them in the list returned in the EndBlock response. To remove one, include it in the list with a `power` equal to `0`. Tendermint core will take care of updating the validator set (TODO).
 
 ## Query Connection
 
@@ -143,3 +141,7 @@ Tendermint Core currently uses the Query connection to filter peers upon connect
 - `p2p/filter/pubkey/<pubkey>`, where `<pubkey>` is the hex-encoded ED25519 key of the node (not it's validator key)
 
 Note: these query formats are subject to change!
+
+## Handshake
+
+The tmsp handshake and related improvements are [upcoming in v0.8.0](https://github.com/tendermint/tendermint/issues/300) 
