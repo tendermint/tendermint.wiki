@@ -38,10 +38,12 @@ Release Checklist:
 - bump version on develop
 - remove release branch
 
+Automation TODOs
+- Push builds: docker, AMIs
+- Update github.com/tendermint/tendermint-stable with latest master and vendored deps for debian releases
+
 TODO: sign releases
 
 # Docker
 
 We have loose dependencies on docker. The mintnet tool uses the `tendermint/tmbase` docker image, which is really just a fluffy Go image. The mintnet tooling runs an `init.sh` script in the container which clones the repo from github and installs it at run time, rather than building it into the image, for faster dev cycles.
-
-TODO: push a stable `tendermint/tendermint` that is built on a successful merge to master.
