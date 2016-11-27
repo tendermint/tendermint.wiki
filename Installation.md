@@ -13,7 +13,7 @@ See `tendermint version` and `tendermint --help` for more.
 
 If updated dependencies break builds, install the vendored commits using `glide`.
 
-Fist, install `glide`:
+First, install `glide`:
 
 ```
 go get github.com/Masterminds/glide
