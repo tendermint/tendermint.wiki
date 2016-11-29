@@ -4,6 +4,28 @@ Please follow standard github best practices: fork the repo, branch from the tip
 
 Please make sure to use `gofmt` before every commit - the easiest way to do this is have your editor run it for you upon saving a file.
 
+# Forking
+
+Please note that Go requires absolute paths. So to work on a fork of tendermint, you have to still work in `$GOPATH/src/github.com/tendermint/tendermint`. But you can check out a branch from your fork in that directory. For instance, to work on a branch from my fork, I would:
+
+```
+cd $GOPATH/src/github.com/tendermint/tendermint
+git remote add ebuchman https://github.com/ebuchman/tendermint
+git fetch -a ebuchman
+git checkout -b mybranch ebuchman/mybranch
+```
+
+Now I will have the branch `mybranch` from my fork at `github.com/ebuchman/tendermint` checked out, but locally it's in `$GOPATH/src/github.com/tendermint/tendermint`, rather than `$GOPATH/src/github.com/ebuchman/tendermint`, which should actually never exist. 
+
+Now I can make changes, commit, and push to my fork:
+
+```
+< make some changes >
+git add -u
+git commit -m "... changes ..."
+git push ebuchman mybranch
+```
+
 # Dependencies
 
 We use [glide](https://github.com/masterminds/glide) to manage dependencies.
