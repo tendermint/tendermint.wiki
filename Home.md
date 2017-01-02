@@ -1,4 +1,4 @@
-Please note we have moved this content to our website at https://tendermint. We will keep this wiki for now, but please see the website for the definitive guides to Tendermint. To suggest changes, use our website's github repository: https://github.com/tendermint/tendermint.github.io/ 
+Please note we have moved this content to our website at https://tendermint.com. We will keep this wiki for now, but please see the website for the definitive guides to Tendermint. To suggest changes, use our website's github repository: https://github.com/tendermint/tendermint.github.io/ 
 
 ### Tendermint Core
 
