@@ -1,12 +1,12 @@
 # Background
 
-For a lighter introduction, see [the TMSP blog post](https://tendermint.com/blog/tmsp-the-tendermint-socket-protocol) and the [guide to run your first TMSP application](https://tendermint.com/intro/getting-started/first-tmsp). Here we'll provide more details about writing TMSP applications and implementing TMSP servers to support new programming languages.
+For a lighter introduction, see [the ABCI blog post](https://tendermint.com/blog/abci-the-application-blockchain-interface) and the [guide to run your first ABCI application](https://tendermint.com/intro/getting-started/first-abci). Here we'll provide more details about writing ABCI applications and implementing ABCI servers to support new programming languages.
 
-# TMSP Design
+# ABCI Design
 
-The purpose of TMSP is to provide a clean interface between state transition machines on one computer and the mechanics of their replication across multiple computers. The former we call 'application logic' and the latter the 'consensus engine'. Application logic validates transactions and optionally executes transactions against some persistent state. A consensus engine ensures all transactions are replicated in the same order on every machine. We call each machine in a consensus engine a 'validator', and each validator runs the same transactions through the same application logic. In particular, we are interested in blockchain-style consensus engines, where transactions are committed in hash-linked blocks.
+The purpose of ABCI is to provide a clean interface between state transition machines on one computer and the mechanics of their replication across multiple computers. The former we call 'application logic' and the latter the 'consensus engine'. Application logic validates transactions and optionally executes transactions against some persistent state. A consensus engine ensures all transactions are replicated in the same order on every machine. We call each machine in a consensus engine a 'validator', and each validator runs the same transactions through the same application logic. In particular, we are interested in blockchain-style consensus engines, where transactions are committed in hash-linked blocks.
 
-The TMSP design has a few distinct components:
+The ABCI design has a few distinct components:
 
 - message protocol
     - pairs of request and response messages
@@ -19,7 +19,7 @@ The TMSP design has a few distinct components:
         - async raw bytes
         - grpc
 - blockchain protocol
-    - tmsp is connection oriented
+    - ABCI is connection oriented
     - Tendermint Core maintains three connections: 
         - [mempool connection](#mempool-connection): for checking if transactions should be relayed before they are committed. only uses `CheckTx`
         - [consensus connection](#consensus-connection): for executing transactions that have been committed. Message sequence is, for every block, `BeginBlock, [AppendTx, ...], EndBlock, Commit`
@@ -37,13 +37,13 @@ For each request, a server should respond with the corresponding response, where
 
 # Server
 
-To use TMSP in your programming language of choice, there must be a TMSP server in that language.
+To use ABCI in your programming language of choice, there must be a ABCI server in that language.
 Tendermint supports two kinds of implementation of the server:
 
 - Asynchronous, raw socket server
 - GRPC
 
-Both can be tested using the `tmsp-cli` by setting the `--tmsp` flag appropriately (ie. to `socket` or `grpc`).
+Both can be tested using the `abci-cli` by setting the `--abci` flag appropriately (ie. to `socket` or `grpc`).
 
 See examples, in various stages of maintenance, in [go](https://github.com/tendermint/tmsp/tree/master/server), [javascript](https://github.com/tendermint/js-tmsp), [python](https://github.com/tendermint/tmsp/tree/master/example/python3/tmsp), [c++](https://github.com/mdyring/cpp-tmsp), and [java](https://github.com/jTMSP/jTMSP).
 
@@ -57,7 +57,7 @@ For instance, for golang, the command is `protoc --go_out=plugins=grpc:. types.p
 
 ## Async Raw
 
-If GRPC is not available in your language, or you require higher performance, or otherwise enjoy programming, you may implement your own TMSP server.
+If GRPC is not available in your language, or you require higher performance, or otherwise enjoy programming, you may implement your own ABCI server.
 The first step is still to auto-generate the relevant data types and codec in your language using `protoc`.
 Messages coming over the socket are Protobuf3 encoded, but additionally length-prefixed to facilitate use as a streaming protocol. Protobuf3 doesn't have an official length-prefix standard, so we use our own. The first byte in the prefix represents the length of the Big Endian encoded length. The remaining bytes in the prefix are the Big Endian encoded length.
 
@@ -65,19 +65,19 @@ For example, if the Protobuf3 encoded TMSP message is 0xDEADBEEF (4 bytes), the 
 
 Note this prefixing does not apply for grpc.
 
-A TMSP server must also be able to support multiple connections, as Tendermint uses three connections.
+A ABCI server must also be able to support multiple connections, as Tendermint uses three connections.
 
 # Client
 
-There are currently two use-cases for a TMSP client.
-One is a testing tool, as in the `tmsp-cli`, which allows TMSP requests to be sent via command line.
+There are currently two use-cases for a ABCI client.
+One is a testing tool, as in the `abci-cli`, which allows ABCI requests to be sent via command line.
 The other is a consensus engine, such as Tendermint Core, which makes requests to the application every time a new transaction is received or a block is committed.
 
-It is unlikely that you will need to implement a client. For details of our client, see [here](https://github.com/tendermint/tmsp/tree/master/client). 
+It is unlikely that you will need to implement a client. For details of our client, see [here](https://github.com/tendermint/abci/tree/master/client). 
 
 # Blockchain Protocol
 
-In TMSP, a transaction is simply an arbitrary length byte-array.
+In ABCI, a transaction is simply an arbitrary length byte-array.
 It is the application's responsibility to define the transaction codec as they please,
 and to use it for both CheckTx and AppendTx.
 
@@ -85,7 +85,7 @@ Note that there are two distinct means for running transactions, corresponding t
 of the transaction in the network. The first stage is when a transaction is received by a validator from a client into the so-called mempool or transaction pool - this is where we use CheckTx. The second is when the transaction is successfully committed on more than 2/3 of validators - where we use AppendTx. In the former case, it may not be necessary to run all the state transitions associated with the transaction, as the transaction may not ultimately be committed until some much later time, when the result of its execution will be different.
 For instance, an Ethereum TMSP app would check signatures and amounts in CheckTx, but would not actually execute any contract code until the AppendTx, so as to avoid executing state transitions that have not been finalized.
 
-To formalize the distinction further, two explicit TMSP connections are made between Tendermint Core and the application: the mempool connection and the consensus connection. We also make a third connection, the query connection, to query the local state of the app.
+To formalize the distinction further, two explicit ABCI connections are made between Tendermint Core and the application: the mempool connection and the consensus connection. We also make a third connection, the query connection, to query the local state of the app.
 
 ## Mempool Connection
 
@@ -107,7 +107,7 @@ That is, when a block is committed in the consensus, we send a list of AppendTx 
 AppendTx is the workhorse of the blockchain. Tendermint sends the AppendTx requests asynchronously but in order,
 and relies on the underlying socket protocol (ie. TCP) to ensure they are received by the app in order. They have already been ordered in the global consensus by the Tendermint protocol.
 
-AppendTx returns a tmsp.Result, which includes a Code, Data, and Log. The code may be non-zero (non-OK), meaning the corresponding transaction should have been rejected by the mempool,
+AppendTx returns a abci.Result, which includes a Code, Data, and Log. The code may be non-zero (non-OK), meaning the corresponding transaction should have been rejected by the mempool,
 but may have been included in a block by a Byzantine proposer. 
 
 The block header will be updated (TODO) to include some commitment to the results of AppendTx, be it a bitarray of non-OK transactions, or a merkle root of the data returned by the AppendTx requests, or both.
@@ -144,4 +144,4 @@ Note: these query formats are subject to change!
 
 ## Handshake
 
-The tmsp handshake and related improvements are [upcoming in v0.8.0](https://github.com/tendermint/tendermint/issues/300) 
+The ABCI handshake and related improvements are [upcoming in v0.8.0](https://github.com/tendermint/tendermint/issues/300) 
