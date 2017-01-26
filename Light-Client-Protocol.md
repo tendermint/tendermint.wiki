@@ -5,7 +5,8 @@ Light clients are an important part of the complete blockchain system for most a
 The objective of the light client protocol is to get a [commit](Validators#committing-a-block) for a recent [block hash](Block-Structure#block-hash) where the commit includes a majority of signatures from the last known validator set.  From there, all the application state is verifiable with [merkle proofs](Merkle-Trees#iavl-tree).
 
 ### Syncing the Validator Set
-TODO
+
+[[https://github.com/tendermint/tendermint/wiki/Light-client-syncing-of-validator-changes]]
 
 ## Properties
 
