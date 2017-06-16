@@ -2,7 +2,7 @@
 Let's collect as many ideas for ABCI apps as possible with varying complexity so that interested people have a starting point to build something. Later on this could lead to the community writing tutorials and guides around building these first apps and what to watch out for in terms of building deterministic and fast ABCI apps. Overall it will help us to onboard new developers which should increase adoption and expand the ecosystem.
 
 **ABCI Apps:**
-* App that tracks shares and ownership of companies
+* App that tracks shares and ownership of companies and pays dividends
 * Invoicing app
 * Voting/governance systems
 * IPFS - enabling file sharing
