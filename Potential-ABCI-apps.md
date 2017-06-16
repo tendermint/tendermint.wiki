@@ -7,7 +7,7 @@ Let's collect as many ideas for ABCI apps as possible with varying complexity so
 * Voting/governance systems
 * IPFS - enabling file sharing
 * E-voting for board rooms
-* Trading one type of coin for another
+* Trading one type of coin for another with greater liquidity
 * Digitising physical assets such as silver
 * Magic the gathering - creating creative and tradable tokens that link back to real-life objects
 * [Bravenewcoin](https://bravenewcoin.com/assets/Whitepapers/A-Note-on-Cryptocurrency-Stabilisation-Seigniorage-Shares.pdf)
