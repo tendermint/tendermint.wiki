@@ -2,9 +2,12 @@
 Let's collect as many ideas for ABCI apps as possible with varying complexity so that interested people have a starting point to build something. Later on this could lead to the community writing tutorials and guides around building these first apps and what to watch out for in terms of building deterministic and fast ABCI apps. Overall it will help us to onboard new developers which should increase adoption and expand the ecosystem.
 
 **ABCI Apps:**
+* Traceability app
+* ICO-specific app. With possibility to make several funding rounds with reasonable caps and milestone.
 * Blockchain bridges
 * The best e-cash ever
 * App that tracks shares and ownership of companies and pays dividends
+* Stock exchange
 * Invoicing app
 * Voting/governance systems
 * IPFS - enabling file sharing
