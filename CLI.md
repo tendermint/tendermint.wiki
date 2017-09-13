@@ -27,7 +27,7 @@ To use grpc instead of the raw tmsp socket protocol, set `--tmsp=grpc`.
 
 Specify seeds to connect to with a comma separated list, eg. `--seeds=seed1.mynodes.io:46656,seed2.mynodes.io:46656`
 
-The log-level defaults to `notice`, but can be set to `error`, `warn`, `notice`, `info`, `debug`.
+The logging level defaults to `notice`, but can be set to `error`, `warn`, `notice`, `info`, `debug` using `--log_level=<level>`.
 
 ## Reset
 
