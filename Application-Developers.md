@@ -9,23 +9,23 @@ The purpose of ABCI is to provide a clean interface between state transition mac
 The ABCI design has a few distinct components:
 
 - message protocol
-    - pairs of request and response messages
-    - consensus makes requests, application responds
-    - defined using protobuf
+- pairs of request and response messages
+- consensus makes requests, application responds
+- defined using protobuf
 - server/client
-    - consensus engine runs the client
-    - application runs the server
-    - two implementations:
-        - async raw bytes
-        - grpc
+- consensus engine runs the client
+- application runs the server
+- two implementations:
+- async raw bytes
+- grpc
 - blockchain protocol
-    - ABCI is connection oriented
-    - Tendermint Core maintains three connections: 
-        - [mempool connection](#mempool-connection): for checking if transactions should be relayed before they are committed. only uses `CheckTx`
-        - [consensus connection](#consensus-connection): for executing transactions that have been committed. Message sequence is, for every block, `BeginBlock, [AppendTx, ...], EndBlock, Commit`
-        - [query connection](#query-connection): for querying the application state.  only uses Query and Info
+- ABCI is connection oriented
+- Tendermint Core maintains three connections:
+- [mempool connection](#mempool-connection): for checking if transactions should be relayed before they are committed. only uses `CheckTx`
+- [consensus connection](#consensus-connection): for executing transactions that have been committed. Message sequence is, for every block, `BeginBlock, [DeliverTx, ...], EndBlock, Commit`
+- [query connection](#query-connection): for querying the application state.  only uses Query and Info
 
-<img src="https://github.com/ebuchman/thesis/raw/master/figures/diagrams/tmsp.png" width="600">
+<img src="http://tendermint.readthedocs.io/en/master/_images/abci.png" width="600">
 
 The mempool and consensus logic act as clients, and each maintains an open TMSP connection with the application, which hosts a TMSP server. Shown are the request and response types sent on each connection.
 
@@ -49,7 +49,7 @@ See examples, in various stages of maintenance, in [go](https://github.com/tende
 
 ## GRPC
 
-If GRPC is available in your language, this is the easiest approach, 
+If GRPC is available in your language, this is the easiest approach,
 though it will have significant performance overhead.
 
 To get started with GRPC, copy in the [protobuf file](https://github.com/tendermint/tmsp/blob/master/types/types.proto) and compile it using the GRPC plugin for your language.
@@ -73,51 +73,51 @@ There are currently two use-cases for a ABCI client.
 One is a testing tool, as in the `abci-cli`, which allows ABCI requests to be sent via command line.
 The other is a consensus engine, such as Tendermint Core, which makes requests to the application every time a new transaction is received or a block is committed.
 
-It is unlikely that you will need to implement a client. For details of our client, see [here](https://github.com/tendermint/abci/tree/master/client). 
+It is unlikely that you will need to implement a client. For details of our client, see [here](https://github.com/tendermint/abci/tree/master/client).
 
 # Blockchain Protocol
 
 In ABCI, a transaction is simply an arbitrary length byte-array.
 It is the application's responsibility to define the transaction codec as they please,
-and to use it for both CheckTx and AppendTx.
+and to use it for both CheckTx and DeliverTx.
 
 Note that there are two distinct means for running transactions, corresponding to stages of 'awareness'
-of the transaction in the network. The first stage is when a transaction is received by a validator from a client into the so-called mempool or transaction pool - this is where we use CheckTx. The second is when the transaction is successfully committed on more than 2/3 of validators - where we use AppendTx. In the former case, it may not be necessary to run all the state transitions associated with the transaction, as the transaction may not ultimately be committed until some much later time, when the result of its execution will be different.
-For instance, an Ethereum TMSP app would check signatures and amounts in CheckTx, but would not actually execute any contract code until the AppendTx, so as to avoid executing state transitions that have not been finalized.
+of the transaction in the network. The first stage is when a transaction is received by a validator from a client into the so-called mempool or transaction pool - this is where we use CheckTx. The second is when the transaction is successfully committed on more than 2/3 of validators - where we use DeliverTx. In the former case, it may not be necessary to run all the state transitions associated with the transaction, as the transaction may not ultimately be committed until some much later time, when the result of its execution will be different.
+For instance, an Ethereum TMSP app would check signatures and amounts in CheckTx, but would not actually execute any contract code until the DeliverTx, so as to avoid executing state transitions that have not been finalized.
 
 To formalize the distinction further, two explicit ABCI connections are made between Tendermint Core and the application: the mempool connection and the consensus connection. We also make a third connection, the query connection, to query the local state of the app.
 
 ## Mempool Connection
 
-The mempool connection is used *only* for CheckTx requests. 
+The mempool connection is used *only* for CheckTx requests.
 Transactions are run using CheckTx in the same order they were received by the validator.
 If the CheckTx returns `OK`, the transaction is kept in memory and relayed to other peers in the same order it was received. Otherwise, it is discarded.
 
 CheckTx requests run concurrently with block processing;
 so they should run against a copy of the main application state which is reset after every block.
-This copy is necessary to track transitions made by a sequence of CheckTx requests before they are included in a block. When a block is committed, the application must ensure to reset the mempool state to the latest committed state. Tendermint Core will then filter through all transactions in the mempool, removing any that were included in the block, and re-run the rest using CheckTx against the post-Commit mempool state. 
+This copy is necessary to track transitions made by a sequence of CheckTx requests before they are included in a block. When a block is committed, the application must ensure to reset the mempool state to the latest committed state. Tendermint Core will then filter through all transactions in the mempool, removing any that were included in the block, and re-run the rest using CheckTx against the post-Commit mempool state.
 
 ## Consensus Connection
 
-The consensus connection is used only when a new block is committed, and communicates all information from the block in a series of requests:  `BeginBlock, [AppendTx, ...], EndBlock, Commit`.
-That is, when a block is committed in the consensus, we send a list of AppendTx requests (one for each transaction) sandwiched by BeginBlock and EndBlock requests, and followed by a Commit.
+The consensus connection is used only when a new block is committed, and communicates all information from the block in a series of requests:  `BeginBlock, [DeliverTx, ...], EndBlock, Commit`.
+That is, when a block is committed in the consensus, we send a list of DeliverTx requests (one for each transaction) sandwiched by BeginBlock and EndBlock requests, and followed by a Commit.
 
-### AppendTx
+### DeliverTx
 
-AppendTx is the workhorse of the blockchain. Tendermint sends the AppendTx requests asynchronously but in order,
+DeliverTx is the workhorse of the blockchain. Tendermint sends the DeliverTx requests asynchronously but in order,
 and relies on the underlying socket protocol (ie. TCP) to ensure they are received by the app in order. They have already been ordered in the global consensus by the Tendermint protocol.
 
-AppendTx returns a abci.Result, which includes a Code, Data, and Log. The code may be non-zero (non-OK), meaning the corresponding transaction should have been rejected by the mempool,
-but may have been included in a block by a Byzantine proposer. 
+DeliverTx returns a abci.Result, which includes a Code, Data, and Log. The code may be non-zero (non-OK), meaning the corresponding transaction should have been rejected by the mempool,
+but may have been included in a block by a Byzantine proposer.
 
-The block header will be updated (TODO) to include some commitment to the results of AppendTx, be it a bitarray of non-OK transactions, or a merkle root of the data returned by the AppendTx requests, or both.
+The block header will be updated (TODO) to include some commitment to the results of DeliverTx, be it a bitarray of non-OK transactions, or a merkle root of the data returned by the DeliverTx requests, or both.
 
 ### Commit
 
-Once all processing of the block is complete, Tendermint sends the Commit request and blocks waiting 
-for a response. While the mempool may run concurrently with block processing (the BeginBlock, AppendTxs, and EndBlock), it is locked for the Commit request so that its state can be safely reset during Commit. This means the app *MUST NOT* do any blocking communication with the mempool (ie. broadcast_tx) during Commit, or there will be deadlock. Note also that all remaining transactions in the mempool are replayed on the mempool connection (CheckTx) following a commit.
+Once all processing of the block is complete, Tendermint sends the Commit request and blocks waiting
+for a response. While the mempool may run concurrently with block processing (the BeginBlock, DeliverTxs, and EndBlock), it is locked for the Commit request so that its state can be safely reset during Commit. This means the app *MUST NOT* do any blocking communication with the mempool (ie. broadcast_tx) during Commit, or there will be deadlock. Note also that all remaining transactions in the mempool are replayed on the mempool connection (CheckTx) following a commit.
 
-The Commit response includes a byte array, which is the deterministic state root of the application. It is included in the header of the next block. It can be used to provide easily verified Merkle-proofs of the state of the application. 
+The Commit response includes a byte array, which is the deterministic state root of the application. It is included in the header of the next block. It can be used to provide easily verified Merkle-proofs of the state of the application.
 
 It is expected that the app will persist state to disk on Commit. The option to have all transactions replayed from some previous block is the job of the [Handshake](#handshake).
 
@@ -127,8 +127,8 @@ The BeginBlock request can be used to run some code at the beginning of every bl
 
 The app should remember the latest height and header (ie. from which it has run a successful Commit) so that it can tell Tendermint where to pick up from when it restarts. See [Handshake](#handshake).
 
-### EndBlock 
- 
+### EndBlock
+
 The EndBlock request can be used to run some code at the end of every block. Additionally, the response may contain a list of validators, which can be used to update the validator set. To add a new validator or update an existing one, simply include them in the list returned in the EndBlock response. To remove one, include it in the list with a `power` equal to `0`. Tendermint core will take care of updating the validator set (TODO).
 
 ## Query Connection
@@ -137,7 +137,7 @@ This connection is used to query the application without engaging consensus. It'
 
 Tendermint Core currently uses the Query connection to filter peers upon connecting, according to IP address or public key. For instance, returning non-OK TMSP response to either of the following queries will cause Tendermint to not connect to the corresponding peer:
 
-- `p2p/filter/addr/<addr>`, where `<addr>` is an IP address. 
+- `p2p/filter/addr/<addr>`, where `<addr>` is an IP address.
 - `p2p/filter/pubkey/<pubkey>`, where `<pubkey>` is the hex-encoded ED25519 key of the node (not it's validator key)
 
 Note: these query formats are subject to change!
