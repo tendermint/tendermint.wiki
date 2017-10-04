@@ -38,11 +38,11 @@ Pros:
 * Separates application logic from blockchain logic
 * Allows much richer, more flexible client-facing API
 * Allows pub-sub, watching certain fields, etc.
+* Hides the tendermint-rpc from unregulated access (only the ABCI-app can call rpc functions)
 
 Cons:
-* Access to TMSP app can be dangerous (be VERY careful not to write unless it comes from the validator node)
-* No direct access to the blockchain headers to verify tx
 * You must write your own API (but maybe that's a pro...)
+* You must relay tendermint messages to connected clients (allows more context for messages)
 
 
 
