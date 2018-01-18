@@ -5,7 +5,7 @@ Tendermint supports the following RPC protocols:
 
 ### Configuration
 
-Set the `rpc_laddr` config parameter in the $TMROOT/config.toml file or the `--rpc-laddr` command-line flag to the desired listener:port setting.  Default: `0.0.0.0:46657`.
+Set the `rpc_laddr` config parameter in the $TMHOME/config.toml file or the `--rpc-laddr` command-line flag to the desired listener:port setting.  Default: `0.0.0.0:46657`.
 
 ### URI/HTTP
 
