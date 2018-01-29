@@ -1,3 +1,5 @@
+NOTE: this wiki is mostly deprecated and left for archival purposes. Please see the [documentation website](http://tendermint.readthedocs.io/en/master/) which is built from the [docs directory](https://github.com/tendermint/tendermint/tree/master/docs). Additional information about the specification can also be found in that directory.
+
 For an overview of Merkle trees, see [wikipedia](https://en.wikipedia.org/wiki/Merkle_tree).
 
 There are two types of Merkle trees used in Tendermint.
@@ -6,6 +8,8 @@ There are two types of Merkle trees used in Tendermint.
 - [`Simple Tree`](#simple-tree): A simple compact binary tree for a static list of items
 
 ## IAVL+ Tree
+
+- see https://github.com/tendermint/iavl
 
 The purpose of this data structure is to provide persistent storage for key-value pairs (e.g. account state, name-registrar data, and per-contract data) such that a deterministic merkle root hash can be computed.  The tree is balanced using a variant of the [AVL algorithm](http://en.wikipedia.org/wiki/AVL_tree) so all operations are O(log(n)).
 
