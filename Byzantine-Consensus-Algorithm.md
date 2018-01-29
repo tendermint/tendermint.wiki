@@ -1,4 +1,4 @@
-_The draft 0.6 whitepaper is outdated. The new algorithm is detailed below.  See [revisions](#revisions)_
+NOTE: this wiki is mostly deprecated and left for archival purposes. Please see the [documentation website](http://tendermint.readthedocs.io/en/master/) which is built from the [docs directory](https://github.com/tendermint/tendermint/tree/master/docs). Additional information about the specification can also be found in that directory.
 
 ## Terms
 - The network is composed of optionally connected _nodes_.  Nodes directly connected to a particular node are called _peers_.
