@@ -1,3 +1,5 @@
+NOTE: this wiki is mostly deprecated and left for archival purposes. Please see the [documentation website](http://tendermint.readthedocs.io/en/master/) which is built from the [docs directory](https://github.com/tendermint/tendermint/tree/master/docs). Additional information about the specification can also be found in that directory.
+
 # Background
 
 For a lighter introduction, see [the ABCI blog post](https://tendermint.com/blog/abci-the-application-blockchain-interface) and the [guide to run your first ABCI application](https://tendermint.com/intro/getting-started/first-abci). Here we'll provide more details about writing ABCI applications and implementing ABCI servers to support new programming languages.
@@ -65,7 +67,7 @@ For example, if the Protobuf3 encoded TMSP message is 0xDEADBEEF (4 bytes), the 
 
 Note this prefixing does not apply for grpc.
 
-A ABCI server must also be able to support multiple connections, as Tendermint uses three connections.
+An ABCI server must also be able to support multiple connections, as Tendermint uses three connections.
 
 # Client
 
