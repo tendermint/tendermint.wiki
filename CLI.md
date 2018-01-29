@@ -1,3 +1,5 @@
+NOTE: this wiki is mostly deprecated and left for archival purposes. Please see the [documentation website](http://tendermint.readthedocs.io/en/master/) which is built from the [docs directory](https://github.com/tendermint/tendermint/tree/master/docs). Additional information about the specification can also be found in that directory.
+
 # Tendermint CLI
 
 Some notes on using the command line `tendermint` tool. See [[Installation]] to get it set up.
@@ -6,14 +8,12 @@ The help menu is available at `tendermint --help` and the version number at `ten
 
 ## Directory Root
 
-The default directory for blockchain data is `~/.tendermint`. Override this with the `TMROOT` environment variable.
+The default directory for blockchain data is `~/.tendermint`. Override this with the `TMHOME` environment variable or `--home` flag.
 
 ## Initialize
 
-`tendermint init` will initialize the `~/.tendermint` (or `$TMROOT`) directory with a new private key (`priv_validator.json`), and a `genesis.json` containing the associated public key.
+`tendermint init` will initialize the `~/.tendermint` (or `$TMHOME`) directory with a new private key (`priv_validator.json`), and a `genesis.json` containing the associated public key.
 This is all that's necessary to run a local testnet with one validator.
-
-For more elaborate initialization, see [mintnet](https://github.com/tendermint/mintnet)
 
 ## Run a node
 
