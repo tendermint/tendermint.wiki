@@ -1,4 +1,6 @@
-Light clients are an important part of the complete blockchain system for most applications.  Tendermint provides unique speed and security properties for light client applications.
+NOTE: this wiki is mostly deprecated and left for archival purposes. Please see the [documentation website](http://tendermint.readthedocs.io/en/master/) which is built from the [docs directory](https://github.com/tendermint/tendermint/tree/master/docs). Additional information about the specification can also be found in that directory.
+
+Light clients are an important part of the complete blockchain system for most applications. Tendermint provides unique speed and security properties for light client applications.
 
 ## Overview
 
