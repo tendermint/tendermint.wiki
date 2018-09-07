@@ -1,4 +1,6 @@
-NOTE: this wiki is mostly deprecated and left for archival purposes. Please see the [documentation website](http://tendermint.readthedocs.io/en/master/) which is built from the [docs directory](https://github.com/tendermint/tendermint/tree/master/docs). Additional information about the specification can also be found in that directory.
+NOTE: this wiki is mostly deprecated and left for archival purposes. Please see the [documentation website](https://tendermint.com/docs/) which is built from the [docs directory](https://github.com/tendermint/tendermint/tree/master/docs). Additional information about the specification can also be found in that directory.
+
+For the latest description of the consensus algorithm, see [our paper](https://arxiv.org/abs/1807.04938) and the [source repository](https://github.com/tendermint/spec)
 
 ## Terms
 - The network is composed of optionally connected _nodes_.  Nodes directly connected to a particular node are called _peers_.
