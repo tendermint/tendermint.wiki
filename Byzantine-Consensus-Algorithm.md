@@ -191,6 +191,7 @@ Assuming that the external coordination medium and protocol is robust, it follow
 ### Revisions
 
 #### TODO
+* https://arxiv.org/abs/1807.04938
 * https://github.com/tendermint/tendermint/issues/1745#issuecomment-399981821
 * https://github.com/tendermint/tendermint/wiki/0.7-Livelock-Scenario
 
