@@ -36,8 +36,9 @@ Some of these problems are resolved by moving onto the next round & proposer.  O
 
 ## State Machine Diagram
 ```
+                            (Wait til `CommmitTime+timeoutCommit`)
                             +-------------------------------------+
-                            v                                     |(Wait til `CommmitTime+timeoutCommit`)
+                            v                                     |
                       +-----------+                         +-----+-----+
          +----------> |  Propose  +--------------+          | NewHeight |
          |            +-----------+              |          +-----------+
