@@ -1,4 +1,4 @@
-Please note we have moved the wiki content to our documentation website at https://tendermint.com/docs/. This wiki is considered mostly deprecated but is left for historical purposes. The content for the documentation website is located in the [docs](https://github.com/tendermint/tendermint/tree/master/docs) directory and edits made there will update Read The Docs. That docs directory also contains the formal Tendermint specification. 
+Please note we have moved the wiki content to our documentation website at https://tendermint.com/docs/. This wiki is considered mostly deprecated but is left for historical purposes. The content for the documentation website is located in the [docs](https://github.com/tendermint/tendermint/tree/master/docs) directory and edits made there will update Read The Docs. That docs directory also contains the formal Tendermint specification.. 
 
 ### Tendermint Core
 
